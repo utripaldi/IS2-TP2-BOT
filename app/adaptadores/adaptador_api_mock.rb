@@ -1,0 +1,35 @@
+require_relative '../puertos/puerto_api'
+
+class AdaptadorApiMock < PuertoApi
+  EMAIL_REGEX = /\A[\w+\-.]+@[a-z\d-]+(\.[a-z]+)*\.[a-z]+\z/i
+
+  attr_accessor :debe_fallar
+
+  def initialize
+    super()
+    @usuarios = {}
+    @debe_fallar = false
+  end
+
+  def buscar_usuario_por_chat_id(chat_id)
+    @usuarios[chat_id.to_s]
+  end
+
+  def registrar_usuario(datos_usuario)
+    return { ok: false, error: 'Error simulado' } if @debe_fallar
+
+    chat_id = datos_usuario[:telegram_chat_id].to_s
+    email = datos_usuario[:email]
+    return { ok: false, error: 'Email inválido' } unless email =~ EMAIL_REGEX
+
+    usuario = {
+      id: @usuarios.size + 1,
+      nombre: datos_usuario[:nombre],
+      email: email,
+      telegram_chat_id: chat_id,
+      telegram_username: datos_usuario[:telegram_username]
+    }
+    @usuarios[chat_id] = usuario
+    { ok: true, usuario: usuario }
+  end
+end

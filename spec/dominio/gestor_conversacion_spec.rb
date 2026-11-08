@@ -1,0 +1,54 @@
+require 'spec_helper'
+require_relative '../../app/dominio/gestor_conversacion'
+require_relative '../../app/adaptadores/adaptador_ia_mock'
+require_relative '../../app/adaptadores/adaptador_api_mock'
+
+describe GestorConversacion do
+  let(:ia_mock) { AdaptadorIAMock.new }
+  let(:api_mock) { AdaptadorApiMock.new }
+  let(:manager) { described_class.new(ia_mock, api_mock) }
+  let(:chat_id) { '123456' }
+  let(:user_name) { 'carlos_tg' }
+
+  def iniciar_flujo_hasta_nombre
+    manager.procesar_mensaje(chat_id, user_name, 'Hola')
+    manager.procesar_mensaje(chat_id, user_name, 'Pepito')
+  end
+
+  it 'inicia la conversacion pidiendo el nombre a un usuario no registrado' do
+    respuesta = manager.procesar_mensaje(chat_id, user_name, 'Hola')
+    expect(respuesta).to include('¡Bienvenido al bot de Netflix! 🍿✨')
+  end
+
+  it 'solicita el mail luego de recibir el nombre' do
+    manager.procesar_mensaje(chat_id, user_name, 'Hola')
+    respuesta = manager.procesar_mensaje(chat_id, user_name, 'Pepito')
+    expect(respuesta).to include('Muy bien, Pepito! 🎬')
+  end
+
+  it 'confirma el registro exitoso cuando se proporciona un mail valido' do
+    iniciar_flujo_hasta_nombre
+    respuesta = manager.procesar_mensaje(chat_id, user_name, 'pepito@mail.com')
+    expect(respuesta).to include('Pepito, tu usuario asociado al mail pepito@mail.com fue creado con exito')
+  end
+
+  it 'registra directamente en un solo mensaje si la IA extrae nombre y mail' do
+    texto = 'Hola me llamo Ana y mi mail es ana@netflix.com'
+    respuesta = manager.procesar_mensaje(chat_id, user_name, texto)
+    expect(respuesta).to include('Ana, tu usuario asociado al mail ana@netflix.com fue creado con exito')
+  end
+
+  context 'when el usuario ya esta registrado' do
+    before(:each) do
+      api_mock.registrar_usuario(
+        email: 'pepito@mail.com', nombre: 'Pepito',
+        telegram_chat_id: chat_id, telegram_username: user_name
+      )
+    end
+
+    it 'saluda cordialmente si el usuario ya se encuentra registrado' do
+      respuesta = manager.procesar_mensaje(chat_id, user_name, 'Hola')
+      expect(respuesta).to include('¡Hola de nuevo, Pepito! 🍿')
+    end
+  end
+end
