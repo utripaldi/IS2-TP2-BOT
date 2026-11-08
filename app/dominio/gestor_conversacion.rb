@@ -19,6 +19,7 @@ class GestorConversacion
     sesion = sesion_para(cid, username)
     contexto = ContextoConversacion.new(estado: sesion[:estado], nombre: sesion[:nombre], registrado: !usuario.nil?)
     interpretacion = @puerto_ia.interpretar(texto, contexto)
+    return Mensajes.mensaje_error_ia if interpretacion.intencion == :error
 
     usuario ? manejar_usuario_registrado(usuario, interpretacion) : manejar_usuario_no_registrado(sesion, cid, interpretacion, texto)
   end
@@ -75,7 +76,7 @@ class GestorConversacion
     email = sesion[:email]
     resultado = @puerto_api.registrar_usuario(
       email: email, nombre: nombre,
-      telegram_chat_id: chat_id, telegram_username: sesion[:username]
+      chat_id: chat_id, username: sesion[:username]
     )
     return Mensajes.mensaje_usuario_creado(nombre, email) if resultado[:ok]
 

@@ -22,4 +22,12 @@ class Mensajes
   def self.mensaje_email_invalido
     '❌ Ese mail no es válido. Intentá de nuevo. 📧'
   end
+
+  def self.mensaje_comando_desconocido
+    'Uh? No te entiendo! Me repetis la pregunta?'
+  end
+
+  def self.mensaje_error_ia
+    '¡Ups! Hubo un error, por favor volvé a intentarlo más tarde.'
+  end
 end

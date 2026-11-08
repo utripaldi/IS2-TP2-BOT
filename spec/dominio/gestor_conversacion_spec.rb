@@ -38,11 +38,17 @@ describe GestorConversacion do
     expect(respuesta).to include('Ana, tu usuario asociado al mail ana@netflix.com fue creado con exito')
   end
 
+  it 'responde con mensaje de error si la IA falla' do
+    ia_mock.siguiente_respuesta = InterpretacionIA.new(:error)
+    respuesta = manager.procesar_mensaje(chat_id, user_name, 'Hola')
+    expect(respuesta).to eq(Mensajes.mensaje_error_ia)
+  end
+
   context 'when el usuario ya esta registrado' do
     before(:each) do
       api_mock.registrar_usuario(
         email: 'pepito@mail.com', nombre: 'Pepito',
-        telegram_chat_id: chat_id, telegram_username: user_name
+        chat_id: chat_id, username: user_name
       )
     end
 

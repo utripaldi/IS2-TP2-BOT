@@ -76,13 +76,16 @@ def then_i_get_keyboard_message(token, message_text)
 end
 
 describe 'BotClient' do
+  let(:api) { AdaptadorApiMock.new }
+  let(:ia) { AdaptadorIAMock.new('') }
+
   it 'should get a /version message and respond with current version' do
     token = 'fake_token'
 
     when_i_send_text(token, '/version')
     then_i_get_text(token, Version.current)
 
-    app = BotClient.new(token)
+    app = BotClient.new(api, ia, token)
 
     app.run_once
   end
@@ -93,7 +96,7 @@ describe 'BotClient' do
     when_i_send_text(token, '/say_hi Emilio')
     then_i_get_text(token, 'Hola, Emilio')
 
-    app = BotClient.new(token)
+    app = BotClient.new(api, ia, token)
 
     app.run_once
   end
@@ -104,7 +107,7 @@ describe 'BotClient' do
     when_i_send_text(token, '/start')
     then_i_get_text(token, 'Hola, Emilio')
 
-    app = BotClient.new(token)
+    app = BotClient.new(api, ia, token)
 
     app.run_once
   end
@@ -115,7 +118,7 @@ describe 'BotClient' do
     when_i_send_text(token, '/stop')
     then_i_get_text(token, 'Chau, egutter')
 
-    app = BotClient.new(token)
+    app = BotClient.new(api, ia, token)
 
     app.run_once
   end
@@ -126,7 +129,7 @@ describe 'BotClient' do
     when_i_send_text(token, '/tv')
     then_i_get_keyboard_message(token, 'Quien se queda con el trono?')
 
-    app = BotClient.new(token)
+    app = BotClient.new(api, ia, token)
 
     app.run_once
   end
@@ -137,7 +140,7 @@ describe 'BotClient' do
     when_i_send_keyboard_updates(token, 'Quien se queda con el trono?', '2')
     then_i_get_text(token, 'A mi también me encantan los dragones!')
 
-    app = BotClient.new(token)
+    app = BotClient.new(api, ia, token)
 
     app.run_once
   end
@@ -148,8 +151,18 @@ describe 'BotClient' do
     when_i_send_text(token, '/unknown')
     then_i_get_text(token, 'Uh? No te entiendo! Me repetis la pregunta?')
 
-    app = BotClient.new(token)
+    app = BotClient.new(api, ia, token)
 
+    app.run_once
+  end
+
+  it 'Registro exitoso cuando el usuario envía su nombre y mail' do
+    token = 'fake_token'
+
+    when_i_send_text(token, 'Hola mi nombre es Juan y mi mail es juan@mail.com')
+    then_i_get_text(token, 'Juan, tu usuario asociado al mail juan@mail.com fue creado con exito ¿Que deseas hacer ahora?')
+
+    app = BotClient.new(api, ia, token, 'error', nil)
     app.run_once
   end
 end

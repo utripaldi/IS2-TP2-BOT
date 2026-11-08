@@ -18,7 +18,7 @@ class AdaptadorApiMock < PuertoApi
   def registrar_usuario(datos_usuario)
     return { ok: false, error: 'Error simulado' } if @debe_fallar
 
-    chat_id = datos_usuario[:telegram_chat_id].to_s
+    chat_id = (datos_usuario[:chat_id] || datos_usuario[:telegram_chat_id]).to_s
     email = datos_usuario[:email]
     return { ok: false, error: 'Email inválido' } unless email =~ EMAIL_REGEX
 
@@ -26,8 +26,8 @@ class AdaptadorApiMock < PuertoApi
       id: @usuarios.size + 1,
       nombre: datos_usuario[:nombre],
       email: email,
-      telegram_chat_id: chat_id,
-      telegram_username: datos_usuario[:telegram_username]
+      chat_id: chat_id,
+      username: datos_usuario[:username] || datos_usuario[:telegram_username]
     }
     @usuarios[chat_id] = usuario
     { ok: true, usuario: usuario }

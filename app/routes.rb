@@ -1,9 +1,14 @@
 require "#{File.dirname(__FILE__)}/../lib/routing"
 require "#{File.dirname(__FILE__)}/../lib/version"
 require "#{File.dirname(__FILE__)}/tv/series"
+require "#{File.dirname(__FILE__)}/mensajes"
 
 class Routes
   include Routing
+
+  class << self
+    attr_accessor :gestor_conversacion
+  end
 
   on_message '/start' do |bot, message|
     bot.api.send_message(chat_id: message.chat.id, text: "Hola, #{message.from.first_name}")
@@ -54,6 +59,17 @@ class Routes
   end
 
   default do |bot, message|
-    bot.api.send_message(chat_id: message.chat.id, text: 'Uh? No te entiendo! Me repetis la pregunta?')
+    texto = message.text.to_s
+    if texto.start_with?('/')
+      bot.api.send_message(chat_id: message.chat.id, text: Mensajes.mensaje_comando_desconocido)
+    else
+      Routes.gestor_conversacion
+      respuesta = Routes.gestor_conversacion.procesar_mensaje(
+        message.chat.id,
+        message.from&.username,
+        texto
+      )
+      bot.api.send_message(chat_id: message.chat.id, text: respuesta)
+    end
   end
 end
