@@ -61,6 +61,8 @@ class BotClient
   end
 
   def handle_message(message, bot)
+    return unless message.is_a?(Telegram::Bot::Types::Message) || message.is_a?(Telegram::Bot::Types::CallbackQuery)
+
     @logger.debug "From: @#{message.from&.username}, message: #{message.inspect}"
 
     Routes.new.handle(bot, message)

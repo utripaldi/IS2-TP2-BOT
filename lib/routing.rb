@@ -79,6 +79,8 @@ module Routing
   end
 
   def find_regex_handler_for(message)
+    return unless message.respond_to?(:text) && message.text
+
     message_text = message.text
     regex, handler = Routing.regex_message_handlers.find do |regex, _block|
       message_text =~ regex
