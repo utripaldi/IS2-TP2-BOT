@@ -1,0 +1,57 @@
+require 'faraday'
+require 'json'
+require 'semantic_logger'
+require_relative '../puertos/puerto_api'
+
+class AdaptadorApi < PuertoApi
+  def initialize(base_url = nil, http_client = nil)
+    super()
+    @base_url = base_url || ENV['API_URL']
+    @http_client = http_client || Faraday.new(url: @base_url)
+    @logger = SemanticLogger['AdaptadorApi']
+  end
+
+  def buscar_usuario_por_chat_id(chat_id)
+    response = ejecutar_request { |client| client.get('/usuarios', { chat_id: chat_id }) }
+    return nil unless response&.status == 200
+
+    parsed = JSON.parse(response.body, symbolize_names: true)
+    parsed.is_a?(Array) ? parsed.first : parsed
+  rescue StandardError => e
+    @logger.warn "Error al buscar usuario por chat_id #{chat_id}: #{e.message}"
+    nil
+  end
+
+  def registrar_usuario(datos_usuario)
+    payload = {
+      email: datos_usuario[:email],
+      nombre: datos_usuario[:nombre],
+      chat_id: datos_usuario[:chat_id].to_s,
+      username: datos_usuario[:username]
+    }.to_json
+
+    response = ejecutar_request do |client|
+      client.post('/usuarios', payload, { 'Content-Type' => 'application/json' })
+    end
+
+    procesar_respuesta_registro(response)
+  rescue StandardError => e
+    @logger.error "Error en llamada a API de registro: #{e.message}"
+    { ok: false, error: e.message }
+  end
+
+  private
+
+  def ejecutar_request(&block)
+    block.call(@http_client)
+  end
+
+  def procesar_respuesta_registro(response)
+    body = JSON.parse(response.body, symbolize_names: true)
+    if response.status == 201
+      { ok: true, usuario: body }
+    else
+      { ok: false, error: body[:error] || 'Error al registrar' }
+    end
+  end
+end
