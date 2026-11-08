@@ -1,0 +1,31 @@
+require 'spec_helper'
+require 'faraday'
+require_relative '../../app/adaptadores/adaptador_gemini'
+
+describe AdaptadorGemini do
+  let(:http_client) { instance_double(Faraday::Connection) }
+  let(:json_generado) do
+    { candidates: [{ content: { parts: [{ text: '{"intencion":"dar_nombre","datos":{"nombre":"Pepito"}}' }] } }] }.to_json
+  end
+  let(:response_gemini) { Struct.new(:status, :body).new(200, json_generado) }
+
+  it 'parsea respuesta json valida devuelta por la API de Gemini' do
+    allow(http_client).to receive(:post).and_return(response_gemini)
+    adaptador = described_class.new('fake_key', http_client)
+    contexto = ContextoConversacion.new(estado: :esperando_nombre)
+    expect(adaptador.interpretar('Soy Pepito', contexto).intencion).to eq(:dar_nombre)
+  end
+
+  it 'devuelve intencion :error cuando no hay api_key configurada' do
+    adaptador = described_class.new(nil)
+    resultado = adaptador.interpretar('hola')
+    expect(resultado.intencion).to eq(:error)
+  end
+
+  it 'devuelve intencion :error cuando falla la conexion con Gemini' do
+    allow(http_client).to receive(:post).and_raise(Faraday::ConnectionFailed.new('timeout'))
+    adaptador = described_class.new('fake_key', http_client)
+    resultado = adaptador.interpretar('hola')
+    expect(resultado.intencion).to eq(:error)
+  end
+end
