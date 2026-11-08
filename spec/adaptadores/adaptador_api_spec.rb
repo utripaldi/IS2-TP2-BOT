@@ -11,13 +11,13 @@ describe AdaptadorApi do
   end
 
   it 'devuelve los datos del usuario si existe en la API' do
-    allow(http_client).to receive(:get).with('/usuarios', { chat_id: '123' })
+    allow(http_client).to receive(:get).with('usuarios', { chat_id: '123' })
                                        .and_return(fake_response(200, '[{"id": 1, "nombre": "Carlos"}]'))
     expect(adaptador.buscar_usuario_por_chat_id('123')).to eq({ id: 1, nombre: 'Carlos' })
   end
 
   it 'devuelve nil si el usuario no existe en la API' do
-    allow(http_client).to receive(:get).with('/usuarios', { chat_id: '999' })
+    allow(http_client).to receive(:get).with('usuarios', { chat_id: '999' })
                                        .and_return(fake_response(404, '{"error": "No encontrado"}'))
     expect(adaptador.buscar_usuario_por_chat_id('999')).to be_nil
   end
@@ -32,6 +32,13 @@ describe AdaptadorApi do
   it 'devuelve error cuando la API rechaza el registro con 400' do
     allow(http_client).to receive(:post).and_return(fake_response(400, '{"error": "Email inválido"}'))
     datos = { email: 'invalido', nombre: 'Ana', chat_id: '456' }
+    resultado = adaptador.registrar_usuario(datos)
+    expect(resultado[:ok]).to be false
+  end
+
+  it 'devuelve error sin lanzar excepcion cuando la API responde con HTML' do
+    allow(http_client).to receive(:post).and_return(fake_response(502, '<html>Bad Gateway</html>'))
+    datos = { email: 'ana@mail.com', nombre: 'Ana', chat_id: '456' }
     resultado = adaptador.registrar_usuario(datos)
     expect(resultado[:ok]).to be false
   end

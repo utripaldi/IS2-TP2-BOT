@@ -12,10 +12,10 @@ class AdaptadorApi < PuertoApi
   end
 
   def buscar_usuario_por_chat_id(chat_id)
-    response = ejecutar_request { |client| client.get('/usuarios', { chat_id: chat_id }) }
+    response = ejecutar_request { |client| client.get('usuarios', { chat_id: chat_id }) }
     return nil unless response&.status == 200
 
-    parsed = JSON.parse(response.body, symbolize_names: true)
+    parsed = parsear_json(response.body)
     parsed.is_a?(Array) ? parsed.first : parsed
   rescue StandardError => e
     @logger.warn "Error al buscar usuario por chat_id #{chat_id}: #{e.message}"
@@ -31,7 +31,7 @@ class AdaptadorApi < PuertoApi
     }.to_json
 
     response = ejecutar_request do |client|
-      client.post('/usuarios', payload, { 'Content-Type' => 'application/json' })
+      client.post('usuarios', payload, { 'Content-Type' => 'application/json' })
     end
 
     procesar_respuesta_registro(response)
@@ -47,11 +47,17 @@ class AdaptadorApi < PuertoApi
   end
 
   def procesar_respuesta_registro(response)
-    body = JSON.parse(response.body, symbolize_names: true)
-    if response.status == 201
+    body = parsear_json(response&.body)
+    if response&.status == 201
       { ok: true, usuario: body }
     else
       { ok: false, error: body[:error] || 'Error al registrar' }
     end
+  end
+
+  def parsear_json(texto)
+    JSON.parse(texto, symbolize_names: true)
+  rescue StandardError
+    {}
   end
 end
