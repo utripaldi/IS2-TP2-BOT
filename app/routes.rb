@@ -54,6 +54,16 @@ class Routes
     bot.api.send_message(chat_id: message.message.chat.id, text: response)
   end
 
+  on_callback_data(/\Acalificar:(?<codigo>[^:]+):(?<puntaje>[1-5])\z/) do |bot, message, args|
+    respuesta = Routes.gestor_conversacion.calificar(
+      message.message.chat.id,
+      args['codigo'],
+      args['puntaje']
+    )
+    bot.api.answer_callback_query(callback_query_id: message.id)
+    bot.api.send_message(chat_id: message.message.chat.id, text: respuesta)
+  end
+
   on_message '/version' do |bot, message|
     bot.api.send_message(chat_id: message.chat.id, text: Version.current)
   end

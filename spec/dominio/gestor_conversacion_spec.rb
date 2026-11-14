@@ -57,4 +57,40 @@ describe GestorConversacion do
       expect(respuesta).to include('¡Hola de nuevo, Pepito! 🍿')
     end
   end
+
+  describe 'calificar' do
+    it 'registra la calificacion del contenido y confirma al usuario' do
+      respuesta = manager.calificar(chat_id, 'P1', 5)
+
+      expect(respuesta).to eq(Mensajes.mensaje_calificacion_registrada('Inception', 5))
+      expect(api_mock.calificaciones.last).to include(
+        chat_id: chat_id, codigo: 'P1', puntaje: 5
+      )
+    end
+
+    it 'usa el titulo devuelto por la API en la confirmacion' do
+      api_mock.titulo_calificacion = 'Stranger Things'
+
+      respuesta = manager.calificar(chat_id, 'EP2', 4)
+
+      expect(respuesta).to eq(Mensajes.mensaje_calificacion_registrada('Stranger Things', 4))
+    end
+
+    it 'informa si el contenido ya fue calificado anteriormente' do
+      api_mock.calificacion_duplicada = true
+      api_mock.titulo_calificacion = 'Stranger Things'
+
+      respuesta = manager.calificar(chat_id, 'EP2', 5)
+
+      expect(respuesta).to eq(Mensajes.mensaje_calificacion_duplicada('Stranger Things'))
+    end
+
+    it 'informa un error generico si no se pudo registrar la calificacion' do
+      api_mock.debe_fallar = true
+
+      respuesta = manager.calificar(chat_id, 'P1', 5)
+
+      expect(respuesta).to eq(Mensajes.mensaje_calificacion_error)
+    end
+  end
 end

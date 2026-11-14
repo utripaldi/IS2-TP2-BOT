@@ -30,4 +30,16 @@ class Mensajes
   def self.mensaje_error_ia
     '¡Ups! Hubo un error, por favor volvé a intentarlo más tarde.'
   end
+
+  def self.mensaje_calificacion_registrada(titulo, puntaje)
+    "¡Gracias por tu opinion! Calificaste #{titulo} con #{puntaje}"
+  end
+
+  def self.mensaje_calificacion_error
+    '❌ No pudimos registrar tu calificación.'
+  end
+
+  def self.mensaje_calificacion_duplicada(titulo)
+    "❌ Ya calificaste #{titulo} anteriormente."
+  end
 end

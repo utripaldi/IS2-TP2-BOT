@@ -24,6 +24,19 @@ class GestorConversacion
     usuario ? manejar_usuario_registrado(usuario, interpretacion) : manejar_usuario_no_registrado(sesion, cid, interpretacion, texto)
   end
 
+  def calificar(chat_id, codigo, puntaje)
+    resultado = @puerto_api.registrar_calificacion(
+      chat_id: chat_id.to_s,
+      codigo: codigo,
+      puntaje: puntaje.to_i
+    )
+    titulo = resultado[:titulo]
+    return Mensajes.mensaje_calificacion_duplicada(titulo) if resultado[:duplicada]
+    return Mensajes.mensaje_calificacion_error unless resultado[:ok]
+
+    Mensajes.mensaje_calificacion_registrada(titulo, puntaje)
+  end
+
   private
 
   def sesion_para(chat_id, username)

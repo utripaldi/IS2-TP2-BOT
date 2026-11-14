@@ -45,6 +45,38 @@ def when_i_send_keyboard_updates(token, message_text, inline_selection)
     .to_return(body: body.to_json, status: 200, headers: { 'Content-Length' => 3 })
 end
 
+def cuando_envio_actualizacion_de_calificacion(token, message_text, callback_data)
+  body = {
+    "ok": true, "result": [{
+      "update_id": 866_033_908,
+      "callback_query": {
+        "id": '608740940475689652',
+        "from": { "id": 141_733_544, "is_bot": false, "first_name": 'Emilio',
+                  "last_name": 'Gutter', "username": 'egutter', "language_code": 'en' },
+        "message": {
+          "message_id": 627,
+          "from": { "id": 715_612_264, "is_bot": true, "first_name": 'parana-bot',
+                    "username": 'parana_bot' },
+          "chat": { "id": 141_733_544, "first_name": 'Emilio', "last_name": 'Gutter',
+                    "username": 'egutter', "type": 'private' },
+          "date": 1_595_282_006,
+          "text": message_text
+        },
+        "chat_instance": '2671782303129352872',
+        "data": callback_data
+      }
+    }]
+  }
+
+  stub_request(:any, "https://api.telegram.org/bot#{token}/getUpdates")
+    .to_return(body: body.to_json, status: 200, headers: { 'Content-Length' => 3 })
+end
+
+def entonces_respondo_callback_query(token)
+  stub_request(:post, "https://api.telegram.org/bot#{token}/answerCallbackQuery")
+    .to_return(body: '{"ok":true,"result":true}', status: 200, headers: {})
+end
+
 def then_i_get_text(token, message_text)
   body = { "ok": true,
            "result": { "message_id": 12,
@@ -143,6 +175,15 @@ describe 'BotClient' do
     app = BotClient.new(api, ia, token)
 
     app.run_once
+  end
+
+  it 'should handle a rating callback with the content code and score' do
+    token = 'fake_token'
+
+    cuando_envio_actualizacion_de_calificacion(token, '🎬✨ ¡Hola, Emilio! Acabás de ver el episodio 2 de Stranger Things. ¿Qué te pareció?', 'calificar:EP2:5')
+    entonces_respondo_callback_query(token)
+    then_i_get_text(token, Mensajes.mensaje_calificacion_registrada('Inception', 5))
+    BotClient.new(api, ia, token).run_once
   end
 
   it 'should get an unknown message message and respond with Do not understand' do
