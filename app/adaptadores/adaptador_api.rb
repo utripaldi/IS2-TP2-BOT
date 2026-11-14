@@ -40,6 +40,23 @@ class AdaptadorApi < PuertoApi
     { ok: false, error: e.message }
   end
 
+  def registrar_calificacion(datos_calificacion)
+    payload = {
+      chat_id: datos_calificacion[:chat_id].to_s,
+      codigo: datos_calificacion[:codigo],
+      puntaje: datos_calificacion[:puntaje]
+    }.to_json
+
+    response = ejecutar_request do |client|
+      client.post('calificaciones', payload, { 'Content-Type' => 'application/json' })
+    end
+
+    procesar_respuesta_calificacion(response)
+  rescue StandardError => e
+    @logger.error "Error en llamada a API de calificación: #{e.message}"
+    { ok: false, error: e.message }
+  end
+
   private
 
   def ejecutar_request(&block)
@@ -52,6 +69,16 @@ class AdaptadorApi < PuertoApi
       { ok: true, usuario: body }
     else
       { ok: false, error: body[:error] || 'Error al registrar' }
+    end
+  end
+
+  def procesar_respuesta_calificacion(response)
+    body = parsear_json(response&.body)
+    if response&.status == 201
+      { ok: true, titulo: body[:titulo], puntaje: body[:puntaje] }
+    else
+      { ok: false, error: body[:error] || 'Error al calificar',
+        titulo: body[:titulo], duplicada: response&.status == 409 }
     end
   end
 
