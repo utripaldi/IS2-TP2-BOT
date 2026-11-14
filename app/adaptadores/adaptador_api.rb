@@ -75,7 +75,8 @@ class AdaptadorApi < PuertoApi
   def procesar_respuesta_calificacion(response)
     body = parsear_json(response&.body)
     if response&.status == 201
-      { ok: true, titulo: body[:titulo], puntaje: body[:puntaje] }
+      { ok: true, titulo: body[:titulo], tipo: body[:tipo], capitulo: body[:capitulo],
+        temporada: body[:temporada], puntaje: body[:puntaje] }
     else
       { ok: false, error: body[:error] || 'Error al calificar' }
     end

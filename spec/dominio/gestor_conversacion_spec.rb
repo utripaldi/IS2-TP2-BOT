@@ -15,6 +15,13 @@ describe GestorConversacion do
     manager.procesar_mensaje(chat_id, user_name, 'Pepito')
   end
 
+  def configurar_calificacion(titulo, tipo, capitulo = nil, temporada = nil)
+    api_mock.titulo_calificacion = titulo
+    api_mock.tipo_calificacion = tipo
+    api_mock.capitulo_calificacion = capitulo
+    api_mock.temporada_calificacion = temporada
+  end
+
   it 'inicia la conversacion pidiendo el nombre a un usuario no registrado' do
     respuesta = manager.procesar_mensaje(chat_id, user_name, 'Hola')
     expect(respuesta).to include('¡Bienvenido al bot de Netflix! 🍿✨')
@@ -68,12 +75,20 @@ describe GestorConversacion do
       )
     end
 
-    it 'usa el titulo devuelto por la API en la confirmacion' do
-      api_mock.titulo_calificacion = 'Stranger Things'
+    it 'incluye el capitulo en la confirmacion si es una miniserie' do
+      configurar_calificacion('Stranger Things', 'miniserie', 2)
 
       respuesta = manager.calificar(chat_id, 'EP2', 4)
 
-      expect(respuesta).to eq(Mensajes.mensaje_calificacion_registrada('Stranger Things', 4))
+      expect(respuesta).to eq(Mensajes.mensaje_calificacion_registrada('Stranger Things', 4, tipo: 'miniserie', capitulo: 2))
+    end
+
+    it 'incluye el capitulo y la temporada en la confirmacion si es una serie' do
+      configurar_calificacion('Friends', 'serie', 3, 1)
+
+      respuesta = manager.calificar(chat_id, 'EP3', 5)
+
+      expect(respuesta).to eq(Mensajes.mensaje_calificacion_registrada('Friends', 5, tipo: 'serie', capitulo: 3, temporada: 1))
     end
 
     it 'informa un error generico si no se pudo registrar la calificacion' do

@@ -31,8 +31,17 @@ class Mensajes
     '¡Ups! Hubo un error, por favor volvé a intentarlo más tarde.'
   end
 
-  def self.mensaje_calificacion_registrada(titulo, puntaje)
-    "¡Gracias por tu opinion! Calificaste #{titulo} con #{puntaje}"
+  def self.mensaje_calificacion_registrada(titulo, puntaje, tipo: nil, capitulo: nil,
+                                           temporada: nil)
+    contenido = case tipo
+                when 'serie'
+                  "el capítulo #{capitulo} de la temporada #{temporada} de #{titulo}"
+                when 'miniserie'
+                  "el capítulo #{capitulo} de #{titulo}"
+                else
+                  titulo
+                end
+    "¡Gracias por tu opinion! Calificaste #{contenido} con #{puntaje}"
   end
 
   def self.mensaje_calificacion_error

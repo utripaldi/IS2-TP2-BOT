@@ -3,7 +3,8 @@ require_relative '../puertos/puerto_api'
 class AdaptadorApiMock < PuertoApi
   EMAIL_REGEX = /\A[\w+\-.]+@[a-z\d-]+(\.[a-z]+)*\.[a-z]+\z/i
 
-  attr_accessor :debe_fallar, :titulo_calificacion
+  attr_accessor :debe_fallar, :titulo_calificacion, :tipo_calificacion,
+                :capitulo_calificacion, :temporada_calificacion
   attr_reader :calificaciones
 
   def initialize
@@ -12,6 +13,9 @@ class AdaptadorApiMock < PuertoApi
     @calificaciones = []
     @debe_fallar = false
     @titulo_calificacion = 'Inception'
+    @tipo_calificacion = 'pelicula'
+    @capitulo_calificacion = nil
+    @temporada_calificacion = nil
   end
 
   def buscar_usuario_por_chat_id(chat_id)
@@ -40,6 +44,8 @@ class AdaptadorApiMock < PuertoApi
     return { ok: false, error: 'Error simulado' } if @debe_fallar
 
     @calificaciones << datos_calificacion
-    { ok: true, titulo: @titulo_calificacion, puntaje: datos_calificacion[:puntaje] }
+    { ok: true, titulo: @titulo_calificacion, tipo: @tipo_calificacion,
+      capitulo: @capitulo_calificacion, temporada: @temporada_calificacion,
+      puntaje: datos_calificacion[:puntaje] }
   end
 end

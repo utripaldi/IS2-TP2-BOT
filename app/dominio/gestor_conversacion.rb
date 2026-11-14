@@ -32,7 +32,11 @@ class GestorConversacion
     )
     return Mensajes.mensaje_calificacion_error unless resultado[:ok]
 
-    Mensajes.mensaje_calificacion_registrada(resultado[:titulo], puntaje)
+    Mensajes.mensaje_calificacion_registrada(
+      resultado[:titulo], puntaje,
+      tipo: resultado[:tipo], capitulo: resultado[:capitulo],
+      temporada: resultado[:temporada]
+    )
   end
 
   private
