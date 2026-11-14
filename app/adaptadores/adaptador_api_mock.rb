@@ -3,7 +3,7 @@ require_relative '../puertos/puerto_api'
 class AdaptadorApiMock < PuertoApi
   EMAIL_REGEX = /\A[\w+\-.]+@[a-z\d-]+(\.[a-z]+)*\.[a-z]+\z/i
 
-  attr_accessor :debe_fallar, :titulo_calificacion, :calificacion_duplicada
+  attr_accessor :debe_fallar, :titulo_calificacion
   attr_reader :calificaciones
 
   def initialize
@@ -11,7 +11,6 @@ class AdaptadorApiMock < PuertoApi
     @usuarios = {}
     @calificaciones = []
     @debe_fallar = false
-    @calificacion_duplicada = false
     @titulo_calificacion = 'Inception'
   end
 
@@ -38,10 +37,6 @@ class AdaptadorApiMock < PuertoApi
   end
 
   def registrar_calificacion(datos_calificacion)
-    if @calificacion_duplicada
-      return { ok: false, error: 'Ya calificaste este contenido',
-               titulo: @titulo_calificacion, duplicada: true }
-    end
     return { ok: false, error: 'Error simulado' } if @debe_fallar
 
     @calificaciones << datos_calificacion

@@ -38,8 +38,4 @@ class Mensajes
   def self.mensaje_calificacion_error
     '❌ No pudimos registrar tu calificación.'
   end
-
-  def self.mensaje_calificacion_duplicada(titulo)
-    "❌ Ya calificaste #{titulo} anteriormente."
-  end
 end

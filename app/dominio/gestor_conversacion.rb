@@ -30,11 +30,9 @@ class GestorConversacion
       codigo: codigo,
       puntaje: puntaje.to_i
     )
-    titulo = resultado[:titulo]
-    return Mensajes.mensaje_calificacion_duplicada(titulo) if resultado[:duplicada]
     return Mensajes.mensaje_calificacion_error unless resultado[:ok]
 
-    Mensajes.mensaje_calificacion_registrada(titulo, puntaje)
+    Mensajes.mensaje_calificacion_registrada(resultado[:titulo], puntaje)
   end
 
   private

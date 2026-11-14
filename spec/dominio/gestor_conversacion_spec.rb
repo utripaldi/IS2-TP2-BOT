@@ -76,15 +76,6 @@ describe GestorConversacion do
       expect(respuesta).to eq(Mensajes.mensaje_calificacion_registrada('Stranger Things', 4))
     end
 
-    it 'informa si el contenido ya fue calificado anteriormente' do
-      api_mock.calificacion_duplicada = true
-      api_mock.titulo_calificacion = 'Stranger Things'
-
-      respuesta = manager.calificar(chat_id, 'EP2', 5)
-
-      expect(respuesta).to eq(Mensajes.mensaje_calificacion_duplicada('Stranger Things'))
-    end
-
     it 'informa un error generico si no se pudo registrar la calificacion' do
       api_mock.debe_fallar = true
 

@@ -58,12 +58,4 @@ describe AdaptadorApi do
     resultado = adaptador.registrar_calificacion(datos)
     expect(resultado[:ok]).to be false
   end
-
-  it 'marca la calificacion como duplicada cuando la API responde 409' do
-    allow(http_client).to receive(:post).with('calificaciones', anything, anything).and_return(fake_response(409, '{"error":"Ya calificaste este contenido","titulo":"Inception"}'))
-    datos = { chat_id: '123', codigo: 'P1', puntaje: 5 }
-    resultado = adaptador.registrar_calificacion(datos)
-    expect(resultado[:duplicada]).to be true
-    expect(resultado[:titulo]).to eq('Inception')
-  end
 end

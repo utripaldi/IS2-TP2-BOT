@@ -77,8 +77,7 @@ class AdaptadorApi < PuertoApi
     if response&.status == 201
       { ok: true, titulo: body[:titulo], puntaje: body[:puntaje] }
     else
-      { ok: false, error: body[:error] || 'Error al calificar',
-        titulo: body[:titulo], duplicada: response&.status == 409 }
+      { ok: false, error: body[:error] || 'Error al calificar' }
     end
   end
 
