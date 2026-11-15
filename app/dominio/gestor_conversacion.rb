@@ -49,9 +49,18 @@ class GestorConversacion
     case interpretacion.intencion
     when :registrarse, :dar_nombre, :dar_email
       Mensajes.mensaje_usuario_ya_registrado(usuario[:nombre])
+    when :pedir_sugerencias
+      obtener_sugerencias_para(usuario)
     else
       Mensajes.mensaje_default_registrado(usuario[:nombre])
     end
+  end
+
+  def obtener_sugerencias_para(usuario)
+    resultado = @puerto_api.obtener_sugerencias(usuario[:email])
+    return Mensajes.mensaje_sugerencias_error unless resultado[:ok]
+
+    Mensajes.mensaje_sugerencias_likes(resultado[:sugerencias])
   end
 
   def manejar_usuario_no_registrado(sesion, chat_id, interpretacion, texto)

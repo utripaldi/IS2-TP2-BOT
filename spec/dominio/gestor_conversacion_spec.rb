@@ -63,6 +63,25 @@ describe GestorConversacion do
       respuesta = manager.procesar_mensaje(chat_id, user_name, 'Hola')
       expect(respuesta).to include('¡Hola de nuevo, Pepito! 🍿')
     end
+
+    it 'devuelve sugerencias de likes cuando el usuario registrado las solicita' do
+      respuesta = manager.procesar_mensaje(chat_id, user_name, 'Quiero sugerencias')
+      expect(respuesta).to include('💡 Sugerencias por likes')
+      expect(respuesta).to include('🥇 🎬 Chernobyl - 👍 1.250')
+      expect(respuesta).to include('🥈 📽️ Inception - 👍 2')
+    end
+
+    it 'informa mensaje amigable cuando no hay sugerencias disponibles' do
+      api_mock.sugerencias_mock = []
+      respuesta = manager.procesar_mensaje(chat_id, user_name, 'Quiero sugerencias')
+      expect(respuesta).to include('Por el momento no tenemos sugerencias disponibles para vos.')
+    end
+
+    it 'informa error si falla la llamada a sugerencias de la API' do
+      api_mock.debe_fallar = true
+      respuesta = manager.procesar_mensaje(chat_id, user_name, 'Quiero sugerencias')
+      expect(respuesta).to eq(Mensajes.mensaje_sugerencias_error)
+    end
   end
 
   describe 'calificar' do

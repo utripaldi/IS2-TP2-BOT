@@ -206,4 +206,12 @@ describe 'BotClient' do
     app = BotClient.new(api, ia, token, 'error', nil)
     app.run_once
   end
+
+  it 'devuelve sugerencias de likes cuando un usuario registrado las solicita' do
+    token = 'fake_token'
+    api.registrar_usuario(email: 'egutter@mail.com', nombre: 'Emilio', chat_id: '141733544')
+    when_i_send_text(token, 'Quiero sugerencias')
+    then_i_get_text(token, Mensajes.mensaje_sugerencias_likes(api.sugerencias_mock))
+    BotClient.new(api, ia, token, 'error', nil).run_once
+  end
 end

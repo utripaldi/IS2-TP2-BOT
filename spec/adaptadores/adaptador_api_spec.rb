@@ -74,4 +74,11 @@ describe AdaptadorApi do
     resultado = adaptador.obtener_sugerencias('juan@test.com')
     expect(resultado[:ok]).to be false
   end
+
+  it 'devuelve error sin lanzar excepcion si la conexion al pedir sugerencias falla' do
+    allow(http_client).to receive(:get).with('sugerencias', { email: 'juan@test.com' })
+                                       .and_raise(Faraday::ConnectionFailed.new('timeout'))
+
+    expect(adaptador.obtener_sugerencias('juan@test.com')[:ok]).to be false
+  end
 end
