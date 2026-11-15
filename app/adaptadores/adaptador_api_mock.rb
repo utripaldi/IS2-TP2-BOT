@@ -4,7 +4,7 @@ class AdaptadorApiMock < PuertoApi
   EMAIL_REGEX = /\A[\w+\-.]+@[a-z\d-]+(\.[a-z]+)*\.[a-z]+\z/i
 
   attr_accessor :debe_fallar, :titulo_calificacion, :tipo_calificacion,
-                :capitulo_calificacion, :temporada_calificacion
+                :capitulo_calificacion, :temporada_calificacion, :sugerencias_mock
   attr_reader :calificaciones
 
   def initialize
@@ -16,6 +16,10 @@ class AdaptadorApiMock < PuertoApi
     @tipo_calificacion = 'pelicula'
     @capitulo_calificacion = nil
     @temporada_calificacion = nil
+    @sugerencias_mock = [
+      { codigo: 'MS1', titulo: 'Chernobyl', tipo: 'miniserie', likes: 1250 },
+      { codigo: 'P1', titulo: 'Inception', tipo: 'pelicula', likes: 2 }
+    ]
   end
 
   def buscar_usuario_por_chat_id(chat_id)
@@ -47,5 +51,11 @@ class AdaptadorApiMock < PuertoApi
     { ok: true, titulo: @titulo_calificacion, tipo: @tipo_calificacion,
       capitulo: @capitulo_calificacion, temporada: @temporada_calificacion,
       puntaje: datos_calificacion[:puntaje] }
+  end
+
+  def obtener_sugerencias(_email)
+    return { ok: false, error: 'Error simulado' } if @debe_fallar
+
+    { ok: true, sugerencias: @sugerencias_mock }
   end
 end

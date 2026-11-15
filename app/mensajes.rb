@@ -47,4 +47,39 @@ class Mensajes
   def self.mensaje_calificacion_error
     '❌ No pudimos registrar tu calificación.'
   end
+
+  def self.mensaje_sugerencias_likes(sugerencias)
+    encabezado = "💡 Sugerencias por likes\n_______________________"
+    vacio = sugerencias.nil? || sugerencias.empty?
+    return "#{encabezado}\nPor el momento no tenemos sugerencias disponibles para vos." if vacio
+
+    lineas = sugerencias.each_with_index.map do |sug, idx|
+      icono_pos = icono_posicion(idx + 1)
+      icono_t = icono_tipo(sug[:tipo])
+      likes = formatear_numero(sug[:likes].to_i)
+      "#{icono_pos} #{icono_t} #{sug[:titulo]} - 👍 #{likes}"
+    end
+    "#{encabezado}\n#{lineas.join("\n")}"
+  end
+
+  def self.mensaje_sugerencias_error
+    '❌ Ocurrió un error al obtener las sugerencias. Por favor, intentá nuevamente más tarde.'
+  end
+
+  def self.icono_posicion(posicion)
+    iconos = { 1 => '🥇', 2 => '🥈', 3 => '🥉', 4 => '4️⃣', 5 => '5️⃣' }
+    iconos[posicion] || "#{posicion}️⃣"
+  end
+
+  def self.icono_tipo(tipo)
+    case tipo.to_s.downcase
+    when 'serie' then '📺'
+    when 'miniserie' then '🎬'
+    else '📽️'
+    end
+  end
+
+  def self.formatear_numero(numero)
+    numero.to_s.reverse.gsub(/(\d{3})(?=\d)/, '\\1.').reverse
+  end
 end

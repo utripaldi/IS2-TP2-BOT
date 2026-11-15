@@ -10,4 +10,8 @@ class PuertoApi
   def registrar_calificacion(_datos_calificacion)
     raise NotImplementedError, 'Los adaptadores de API deben implementar #registrar_calificacion'
   end
+
+  def obtener_sugerencias(_email)
+    raise NotImplementedError, 'Los adaptadores de API deben implementar #obtener_sugerencias'
+  end
 end

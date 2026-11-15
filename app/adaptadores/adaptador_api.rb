@@ -57,6 +57,17 @@ class AdaptadorApi < PuertoApi
     { ok: false, error: e.message }
   end
 
+  def obtener_sugerencias(email)
+    response = ejecutar_request { |client| client.get('sugerencias', { email: email }) }
+    return { ok: false, error: 'Error al consultar sugerencias' } unless response&.status == 200
+
+    parsed = parsear_json(response.body)
+    { ok: true, sugerencias: parsed.is_a?(Array) ? parsed : [] }
+  rescue StandardError => e
+    @logger.error "Error en llamada a API de sugerencias: #{e.message}"
+    { ok: false, error: e.message }
+  end
+
   private
 
   def ejecutar_request(&block)

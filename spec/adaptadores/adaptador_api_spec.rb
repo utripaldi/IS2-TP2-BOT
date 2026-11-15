@@ -58,4 +58,20 @@ describe AdaptadorApi do
     resultado = adaptador.registrar_calificacion(datos)
     expect(resultado[:ok]).to be false
   end
+
+  it 'obtiene sugerencias exitosamente cuando la API responde 200' do
+    json = '[{"codigo":"MS1","titulo":"Chernobyl","tipo":"miniserie","likes":10}]'
+    allow(http_client).to receive(:get).with('sugerencias', { email: 'juan@test.com' })
+                                       .and_return(fake_response(200, json))
+
+    expect(adaptador.obtener_sugerencias('juan@test.com')[:sugerencias].first[:titulo]).to eq('Chernobyl')
+  end
+
+  it 'devuelve error al obtener sugerencias si la API responde con error' do
+    allow(http_client).to receive(:get).with('sugerencias', { email: 'juan@test.com' })
+                                       .and_return(fake_response(404, '{"error":"Usuario inexistente"}'))
+
+    resultado = adaptador.obtener_sugerencias('juan@test.com')
+    expect(resultado[:ok]).to be false
+  end
 end
