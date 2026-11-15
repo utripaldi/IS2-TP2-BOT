@@ -16,6 +16,13 @@ describe AdaptadorGemini do
     expect(adaptador.interpretar('Soy Pepito', contexto).intencion).to eq(:dar_nombre)
   end
 
+  it 'parsea intencion pedir_sugerencias devuelta por la API de Gemini' do
+    json = { candidates: [{ content: { parts: [{ text: '{"intencion":"pedir_sugerencias"}' }] } }] }.to_json
+    allow(http_client).to receive(:post).and_return(Struct.new(:status, :body).new(200, json))
+    adaptador = described_class.new('fake_key', http_client)
+    expect(adaptador.interpretar('dame sugerencias').intencion).to eq(:pedir_sugerencias)
+  end
+
   it 'devuelve intencion :error cuando no hay api_key configurada' do
     adaptador = described_class.new(nil)
     resultado = adaptador.interpretar('hola')

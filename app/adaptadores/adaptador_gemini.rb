@@ -35,7 +35,7 @@ class AdaptadorGemini < PuertoIA
       'Analiza el mensaje del usuario y su contexto para clasificar su intención y extraer entidades. ' \
       "Mensaje: '#{mensaje}'. Contexto: #{contexto.to_h.to_json}. " \
       'Devuelve un JSON con: ' \
-      "'intencion' (saludo, registrarse, dar_nombre, dar_email, ayuda, desconocido) " \
+      "'intencion' (saludo, registrarse, dar_nombre, dar_email, pedir_sugerencias, ayuda, desconocido) " \
       "y 'datos' (objeto con campos relevantes como 'nombre', 'email')."
   end
 
