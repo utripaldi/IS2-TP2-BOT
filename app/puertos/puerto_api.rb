@@ -14,4 +14,8 @@ class PuertoApi
   def obtener_sugerencias(_email)
     raise NotImplementedError, 'Los adaptadores de API deben implementar #obtener_sugerencias'
   end
+
+  def obtener_novedades
+    raise NotImplementedError, 'Los adaptadores de API deben implementar #obtener_novedades'
+  end
 end

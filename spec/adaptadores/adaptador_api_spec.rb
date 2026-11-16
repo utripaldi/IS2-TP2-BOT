@@ -81,4 +81,30 @@ describe AdaptadorApi do
 
     expect(adaptador.obtener_sugerencias('juan@test.com')[:ok]).to be false
   end
+
+  it 'obtiene las novedades exitosamente cuando la API responde 200' do
+    json = '[{"codigo":"P3","titulo":"Titanic","anio":1997}]'
+    allow(http_client).to receive(:get).with('novedades').and_return(fake_response(200, json))
+
+    resultado = adaptador.obtener_novedades
+
+    expect(resultado[:ok]).to be true
+    expect(resultado[:novedades].first[:titulo]).to eq('Titanic')
+  end
+
+  it 'devuelve error al obtener novedades si la API responde con error' do
+    allow(http_client).to receive(:get).with('novedades')
+                                       .and_return(fake_response(500, '{"error":"Error interno"}'))
+
+    resultado = adaptador.obtener_novedades
+
+    expect(resultado[:ok]).to be false
+  end
+
+  it 'devuelve error sin lanzar excepcion si la conexion al pedir novedades falla' do
+    allow(http_client).to receive(:get).with('novedades')
+                                       .and_raise(Faraday::ConnectionFailed.new('timeout'))
+
+    expect(adaptador.obtener_novedades[:ok]).to be false
+  end
 end

@@ -68,6 +68,17 @@ class AdaptadorApi < PuertoApi
     { ok: false, error: e.message }
   end
 
+  def obtener_novedades
+    response = ejecutar_request { |client| client.get('novedades') }
+    return { ok: false, error: 'Error al consultar novedades' } unless response&.status == 200
+
+    parsed = parsear_json(response.body)
+    { ok: true, novedades: parsed.is_a?(Array) ? parsed : [] }
+  rescue StandardError => e
+    @logger.error "Error en llamada a API de novedades: #{e.message}"
+    { ok: false, error: e.message }
+  end
+
   private
 
   def ejecutar_request(&block)
