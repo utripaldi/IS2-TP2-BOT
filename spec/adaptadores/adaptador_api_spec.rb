@@ -89,8 +89,7 @@ describe AdaptadorApi do
     resultado = adaptador.obtener_novedades
 
     expect(resultado[:ok]).to be true
-    expect(resultado[:novedades].first[:titulo]).to eq('Titanic')
-    expect(resultado[:novedades].first[:tipo]).to eq('pelicula')
+    expect(resultado[:novedades].first).to include(titulo: 'Titanic', tipo: 'pelicula')
   end
 
   it 'devuelve error al obtener novedades si la API responde con error' do

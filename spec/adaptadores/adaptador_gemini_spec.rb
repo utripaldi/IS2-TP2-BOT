@@ -24,7 +24,7 @@ describe AdaptadorGemini do
   end
 
   it 'parsea intencion pedir_novedades devuelta por la API de Gemini' do
-    json = { candidates: [{ content: { parts: [{text: '{"intencion":"pedir_novedades"}'}] } }] }.to_json
+    json = { candidates: [{ content: { parts: [{ text: '{"intencion":"pedir_novedades"}' }] } }] }.to_json
     allow(http_client).to receive(:post).and_return(Struct.new(:status, :body).new(200, json))
     adaptador = described_class.new('fake_key', http_client)
     expect(adaptador.interpretar('Quiero ver novedades').intencion).to eq(:pedir_novedades)
