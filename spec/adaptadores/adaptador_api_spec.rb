@@ -6,6 +6,10 @@ describe AdaptadorApi do
   let(:http_client) { instance_double(Faraday::Connection) }
   let(:adaptador) { described_class.new('http://fake-api:3000', http_client) }
 
+  before(:each) do
+    allow(http_client).to receive(:headers).and_return({})
+  end
+
   def fake_response(status, body)
     Struct.new(:status, :body).new(status, body)
   end

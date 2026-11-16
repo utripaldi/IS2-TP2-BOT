@@ -1,5 +1,6 @@
 require 'faraday'
 require 'json'
+require 'securerandom'
 require 'semantic_logger'
 require_relative '../puertos/puerto_api'
 
@@ -81,8 +82,10 @@ class AdaptadorApi < PuertoApi
 
   private
 
-  def ejecutar_request(&block)
-    block.call(@http_client)
+  def ejecutar_request
+    cid = Thread.current[:cid] || "cid:#{SecureRandom.uuid}"
+    @http_client.headers['cid'] = cid
+    yield @http_client
   end
 
   def procesar_respuesta_registro(response)

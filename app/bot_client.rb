@@ -1,4 +1,5 @@
 require 'telegram/bot'
+require 'securerandom'
 require "#{File.dirname(__FILE__)}/../app/routes"
 require 'semantic_logger'
 require_relative 'dominio/gestor_conversacion'
@@ -16,7 +17,7 @@ class BotClient
   end
 
   def start
-    @logger.info "Starting bot version:#{Version.current}"
+    @logger.info "Starting bot at version:#{Version.current}"
     @logger.info "username is #{@username}"
     @logger.info "token is #{@token}"
     run_client do |bot|
@@ -63,8 +64,23 @@ class BotClient
   def handle_message(message, bot)
     return unless message.is_a?(Telegram::Bot::Types::Message) || message.is_a?(Telegram::Bot::Types::CallbackQuery)
 
-    @logger.debug "From: @#{message.from&.username}, message: #{message.inspect}"
+    correlation_id = extraer_correlation_id(message)
+    Thread.current[:cid] = correlation_id
+    SemanticLogger.tagged(correlation_id) do
+      @logger.debug "From: @#{message.from&.username}, message: #{message.inspect}"
+      Routes.new.handle(bot, message)
+    end
+  end
 
-    Routes.new.handle(bot, message)
+  def extraer_correlation_id(message)
+    if message.is_a?(Telegram::Bot::Types::Message)
+      "cid:#{message.chat.id}-#{message.message_id}"
+    elsif message.is_a?(Telegram::Bot::Types::CallbackQuery)
+      chat_id = message.message&.chat&.id
+      msg_id = message.message&.message_id || message.id
+      "cid:#{chat_id}-#{msg_id}"
+    else
+      "cid:#{SecureRandom.uuid}"
+    end
   end
 end

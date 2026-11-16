@@ -62,24 +62,28 @@ class Routes
     )
     bot.api.answer_callback_query(callback_query_id: message.id)
     bot.api.send_message(chat_id: message.message.chat.id, text: respuesta)
+    bot.logger.info("Mensaje de respuesta: #{respuesta} ")
   end
 
   on_message '/version' do |bot, message|
-    bot.api.send_message(chat_id: message.chat.id, text: Version.current)
+    respuesta = Version.current
+    bot.api.send_message(chat_id: message.chat.id, text: respuesta)
+    bot.logger.info("Mensaje de respuesta: #{respuesta} ")
   end
 
   default do |bot, message|
     texto = message.text.to_s
-    if texto.start_with?('/')
-      bot.api.send_message(chat_id: message.chat.id, text: Mensajes.mensaje_comando_desconocido)
-    else
-      Routes.gestor_conversacion
-      respuesta = Routes.gestor_conversacion.procesar_mensaje(
-        message.chat.id,
-        message.from&.username,
-        texto
-      )
-      bot.api.send_message(chat_id: message.chat.id, text: respuesta)
-    end
+    respuesta = if texto.start_with?('/')
+                  Mensajes.mensaje_comando_desconocido
+                else
+                  Routes.gestor_conversacion
+                  Routes.gestor_conversacion.procesar_mensaje(
+                    message.chat.id,
+                    message.from&.username,
+                    texto
+                  )
+                end
+    bot.api.send_message(chat_id: message.chat.id, text: respuesta)
+    bot.logger.info("Mensaje de respuesta: #{respuesta} ")
   end
 end
