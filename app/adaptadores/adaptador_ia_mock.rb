@@ -36,6 +36,7 @@ class AdaptadorIAMock < PuertoIA
   def interpretar_intencion(texto, email_match, contexto)
     return interpretar_email_o_registro(texto, email_match) if email_match
     return InterpretacionIA.new(:pedir_sugerencias) if sugerencias_solicitadas?(texto)
+    return InterpretacionIA.new(:pedir_novedades) if novedades_solicitadas?(texto)
     return InterpretacionIA.new(:dar_nombre, nombre: texto) if contexto.estado == :esperando_nombre
     return InterpretacionIA.new(:buscar_contenido, titulo: texto.sub(/buscar\s+/i, '')) if texto.downcase.start_with?('buscar ')
     return InterpretacionIA.new(:saludo) if texto.downcase.include?('hola')
@@ -46,6 +47,12 @@ class AdaptadorIAMock < PuertoIA
   def sugerencias_solicitadas?(texto)
     t = texto.downcase
     t.include?('sugerencia') || t.include?('recomenda') || t.include?('que puedo ver')
+  end
+
+  def novedades_solicitadas?(texto)
+    texto_min = texto.downcase
+    texto_min.include?('novedad') || texto_min.include?('nuevo') ||
+      texto_min.include?('estreno')
   end
 
   def interpretar_email_o_registro(texto, email_match)

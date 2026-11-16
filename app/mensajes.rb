@@ -66,6 +66,23 @@ class Mensajes
     '❌ Ocurrió un error al obtener las sugerencias. Por favor, intentá nuevamente más tarde.'
   end
 
+  def self.mensaje_novedades(novedades)
+    encabezado = "🔔 🆕 Últimas novedades\n_______________________"
+    vacio = novedades.nil? || novedades.empty?
+    return "#{encabezado}\nPor el momento no tenemos novedades disponibles." if vacio
+
+    lineas = novedades.map do |novedad|
+      icono = icono_tipo(novedad[:tipo])
+      "#{icono} #{novedad[:titulo]} (#{novedad[:anio]})"
+    end
+
+    "#{encabezado}\n\n#{lineas.join("\n\n")}"
+  end
+
+  def self.mensaje_novedades_error
+    '❌ Ocurrió un error al obtener las novedades. Por favor, intentá nuevamente más tarde.'
+  end
+
   def self.icono_posicion(posicion)
     iconos = { 1 => '🥇', 2 => '🥈', 3 => '🥉', 4 => '4️⃣', 5 => '5️⃣' }
     iconos[posicion] || "#{posicion}️⃣"

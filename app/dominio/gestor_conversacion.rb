@@ -51,6 +51,8 @@ class GestorConversacion
       Mensajes.mensaje_usuario_ya_registrado(usuario[:nombre])
     when :pedir_sugerencias
       obtener_sugerencias_para(usuario)
+    when :pedir_novedades
+      obtener_novedades
     else
       Mensajes.mensaje_default_registrado(usuario[:nombre])
     end
@@ -61,6 +63,13 @@ class GestorConversacion
     return Mensajes.mensaje_sugerencias_error unless resultado[:ok]
 
     Mensajes.mensaje_sugerencias_likes(resultado[:sugerencias])
+  end
+
+  def obtener_novedades
+    resultado = @puerto_api.obtener_novedades
+    return Mensajes.mensaje_novedades_error unless resultado[:ok]
+
+    Mensajes.mensaje_novedades(resultado[:novedades])
   end
 
   def manejar_usuario_no_registrado(sesion, chat_id, interpretacion, texto)

@@ -4,7 +4,8 @@ class AdaptadorApiMock < PuertoApi
   EMAIL_REGEX = /\A[\w+\-.]+@[a-z\d-]+(\.[a-z]+)*\.[a-z]+\z/i
 
   attr_accessor :debe_fallar, :titulo_calificacion, :tipo_calificacion,
-                :capitulo_calificacion, :temporada_calificacion, :sugerencias_mock
+                :capitulo_calificacion, :temporada_calificacion, :sugerencias_mock,
+                :novedades_mock
   attr_reader :calificaciones
 
   def initialize
@@ -19,6 +20,10 @@ class AdaptadorApiMock < PuertoApi
     @sugerencias_mock = [
       { codigo: 'MS1', titulo: 'Chernobyl', tipo: 'miniserie', likes: 1250 },
       { codigo: 'P1', titulo: 'Inception', tipo: 'pelicula', likes: 2 }
+    ]
+    @novedades_mock = [
+      { codigo: 'P2', titulo: 'Titanic', tipo: 'pelicula', anio: 1997 },
+      { codigo: 'MS2', titulo: 'The Queen\'s Gambit', tipo: 'miniserie', anio: 2020 }
     ]
   end
 
@@ -57,5 +62,11 @@ class AdaptadorApiMock < PuertoApi
     return { ok: false, error: 'Error simulado' } if @debe_fallar
 
     { ok: true, sugerencias: @sugerencias_mock }
+  end
+
+  def obtener_novedades
+    return { ok: false, error: 'Error simulado' } if @debe_fallar
+
+    { ok: true, novedades: @novedades_mock }
   end
 end

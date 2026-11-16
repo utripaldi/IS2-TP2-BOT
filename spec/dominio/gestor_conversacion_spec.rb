@@ -82,6 +82,24 @@ describe GestorConversacion do
       respuesta = manager.procesar_mensaje(chat_id, user_name, 'Quiero sugerencias')
       expect(respuesta).to eq(Mensajes.mensaje_sugerencias_error)
     end
+
+    it 'devuelve novedades cuando el usuario registrado las solicita' do
+      respuesta = manager.procesar_mensaje(chat_id, user_name, 'Quiero ver novedades')
+      expect(respuesta).to include('🔔 🆕 Últimas novedades')
+      expect(respuesta).to include('📽️ Titanic (1997)')
+    end
+
+    it 'informa un mensaje amigable cuando no hay novedades disponibles' do
+      api_mock.novedades_mock = []
+      respuesta = manager.procesar_mensaje(chat_id, user_name, 'Quiero ver novedades')
+      expect(respuesta).to include('Por el momento no tenemos novedades disponibles.')
+    end
+
+    it 'informa un error si falla la llamada de novedades a la API' do
+      api_mock.debe_fallar = true
+      respuesta = manager.procesar_mensaje(chat_id, user_name, 'Quiero ver novedades')
+      expect(respuesta).to eq(Mensajes.mensaje_novedades_error)
+    end
   end
 
   describe 'calificar' do

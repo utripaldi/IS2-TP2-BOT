@@ -83,13 +83,14 @@ describe AdaptadorApi do
   end
 
   it 'obtiene las novedades exitosamente cuando la API responde 200' do
-    json = '[{"codigo":"P3","titulo":"Titanic","anio":1997}]'
+    json = '[{"codigo":"P3","titulo":"Titanic","anio":1997,"tipo":"pelicula"}]'
     allow(http_client).to receive(:get).with('novedades').and_return(fake_response(200, json))
 
     resultado = adaptador.obtener_novedades
 
     expect(resultado[:ok]).to be true
     expect(resultado[:novedades].first[:titulo]).to eq('Titanic')
+    expect(resultado[:novedades].first[:tipo]).to eq('pelicula')
   end
 
   it 'devuelve error al obtener novedades si la API responde con error' do
