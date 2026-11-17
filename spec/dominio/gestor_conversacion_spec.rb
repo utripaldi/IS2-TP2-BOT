@@ -71,6 +71,18 @@ describe GestorConversacion do
       expect(respuesta).to include('🥈 📽️ Inception - 👍 2')
     end
 
+    it 'devuelve sugerencias de clima cuando la API retorna pronostico de lluvia' do
+      api_mock.sugerencias_mock = [{ codigo: 'P1', titulo: 'Inception', tipo: 'pelicula', clima: 'lluvia_hoy' }]
+      respuesta = manager.procesar_mensaje(chat_id, user_name, 'Quiero sugerencias')
+      expect(respuesta).to include('🌧️ Sugerencias para hoy', '☔ Día de lluvia: ideal para quedarse en casa', '🎥 Inception')
+    end
+
+    it 'devuelve sugerencias de clima cuando la API retorna pronostico despejado' do
+      api_mock.sugerencias_mock = [{ codigo: 'P1', titulo: 'The Matrix', tipo: 'pelicula', clima: 'despejado' }]
+      respuesta = manager.procesar_mensaje(chat_id, user_name, 'Quiero sugerencias')
+      expect(respuesta).to include('☀️ Sugerencias para hoy', '🌤️ Día despejado: una peli y a disfrutar el resto del día', '🎥 The Matrix')
+    end
+
     it 'informa mensaje amigable cuando no hay sugerencias disponibles' do
       api_mock.sugerencias_mock = []
       respuesta = manager.procesar_mensaje(chat_id, user_name, 'Quiero sugerencias')

@@ -62,7 +62,7 @@ class GestorConversacion
     resultado = @puerto_api.obtener_sugerencias(usuario[:email])
     return Mensajes.mensaje_sugerencias_error unless resultado[:ok]
 
-    Mensajes.mensaje_sugerencias_likes(resultado[:sugerencias])
+    Mensajes.mensaje_sugerencias(resultado[:sugerencias])
   end
 
   def obtener_novedades

@@ -110,10 +110,9 @@ end
 describe 'BotClient' do
   let(:api) { AdaptadorApiMock.new }
   let(:ia) { AdaptadorIAMock.new('') }
+  let(:token) { 'fake_token' }
 
   it 'should get a /version message and respond with current version' do
-    token = 'fake_token'
-
     when_i_send_text(token, '/version')
     then_i_get_text(token, Version.current)
 
@@ -123,8 +122,6 @@ describe 'BotClient' do
   end
 
   it 'should get a /say_hi message and respond with Hola Emilio' do
-    token = 'fake_token'
-
     when_i_send_text(token, '/say_hi Emilio')
     then_i_get_text(token, 'Hola, Emilio')
 
@@ -134,8 +131,6 @@ describe 'BotClient' do
   end
 
   it 'should get a /start message and respond with Hola' do
-    token = 'fake_token'
-
     when_i_send_text(token, '/start')
     then_i_get_text(token, 'Hola, Emilio')
 
@@ -145,8 +140,6 @@ describe 'BotClient' do
   end
 
   it 'should get a /stop message and respond with Chau' do
-    token = 'fake_token'
-
     when_i_send_text(token, '/stop')
     then_i_get_text(token, 'Chau, egutter')
 
@@ -156,8 +149,6 @@ describe 'BotClient' do
   end
 
   it 'should get a /tv message and respond with an inline keyboard' do
-    token = 'fake_token'
-
     when_i_send_text(token, '/tv')
     then_i_get_keyboard_message(token, 'Quien se queda con el trono?')
 
@@ -167,8 +158,6 @@ describe 'BotClient' do
   end
 
   it 'should get a "Quien se queda con el trono?" message and respond with' do
-    token = 'fake_token'
-
     when_i_send_keyboard_updates(token, 'Quien se queda con el trono?', '2')
     then_i_get_text(token, 'A mi también me encantan los dragones!')
 
@@ -178,8 +167,6 @@ describe 'BotClient' do
   end
 
   it 'should handle a rating callback with the content code and score' do
-    token = 'fake_token'
-
     cuando_envio_actualizacion_de_calificacion(token, '🎬✨ ¡Hola, Emilio! Acabás de ver el episodio 2 de Stranger Things. ¿Qué te pareció?', 'calificar:EP2:5')
     entonces_respondo_callback_query(token)
     then_i_get_text(token, Mensajes.mensaje_calificacion_registrada('Inception', 5))
@@ -187,8 +174,6 @@ describe 'BotClient' do
   end
 
   it 'should get an unknown message message and respond with Do not understand' do
-    token = 'fake_token'
-
     when_i_send_text(token, '/unknown')
     then_i_get_text(token, 'Uh? No te entiendo! Me repetis la pregunta?')
 
@@ -198,8 +183,6 @@ describe 'BotClient' do
   end
 
   it 'Registro exitoso cuando el usuario envía su nombre y mail' do
-    token = 'fake_token'
-
     when_i_send_text(token, 'Hola mi nombre es Juan y mi mail es juan@mail.com')
     then_i_get_text(token, 'Juan, tu usuario asociado al mail juan@mail.com fue creado con exito ¿Que deseas hacer ahora?')
 
@@ -208,15 +191,21 @@ describe 'BotClient' do
   end
 
   it 'devuelve sugerencias de likes cuando un usuario registrado las solicita' do
-    token = 'fake_token'
     api.registrar_usuario(email: 'egutter@mail.com', nombre: 'Emilio', chat_id: '141733544')
     when_i_send_text(token, 'Quiero sugerencias')
     then_i_get_text(token, Mensajes.mensaje_sugerencias_likes(api.sugerencias_mock))
     BotClient.new(api, ia, token, 'error', nil).run_once
   end
 
+  it 'devuelve sugerencias de clima cuando la API retorna pronostico del clima' do
+    api.registrar_usuario(email: 'egutter@mail.com', nombre: 'Emilio', chat_id: '141733544')
+    api.sugerencias_mock = [{ codigo: 'P1', titulo: 'Inception', tipo: 'pelicula', clima: 'lluvia_hoy' }]
+    when_i_send_text('fake_token', 'Quiero sugerencias')
+    then_i_get_text('fake_token', Mensajes.mensaje_sugerencias(api.sugerencias_mock))
+    BotClient.new(api, ia, 'fake_token', 'error', nil).run_once
+  end
+
   it 'devuelve novedades cuando un usuario registrado las solicita' do
-    token = 'fake_token'
     api.registrar_usuario(email: 'egutter@mail.com', nombre: 'Emilio', chat_id: '141733544')
     when_i_send_text(token, 'Quiero ver novedades')
     then_i_get_text(token, Mensajes.mensaje_novedades(api.novedades_mock))
