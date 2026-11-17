@@ -3,8 +3,7 @@ require_relative '../puertos/puerto_api'
 class AdaptadorApiMock < PuertoApi
   EMAIL_REGEX = /\A[\w+\-.]+@[a-z\d-]+(\.[a-z]+)*\.[a-z]+\z/i
 
-  attr_accessor :debe_fallar, :titulo_calificacion, :tipo_calificacion,
-                :capitulo_calificacion, :temporada_calificacion, :sugerencias_mock,
+  attr_accessor :debe_fallar, :descripcion_calificacion, :sugerencias_mock,
                 :novedades_mock
   attr_reader :calificaciones
 
@@ -13,10 +12,7 @@ class AdaptadorApiMock < PuertoApi
     @usuarios = {}
     @calificaciones = []
     @debe_fallar = false
-    @titulo_calificacion = 'Inception'
-    @tipo_calificacion = 'pelicula'
-    @capitulo_calificacion = nil
-    @temporada_calificacion = nil
+    @descripcion_calificacion = 'Inception'
     @sugerencias_mock = [
       { codigo: 'MS1', titulo: 'Chernobyl', tipo: 'miniserie', likes: 1250 },
       { codigo: 'P1', titulo: 'Inception', tipo: 'pelicula', likes: 2 }
@@ -53,8 +49,7 @@ class AdaptadorApiMock < PuertoApi
     return { ok: false, error: 'Error simulado' } if @debe_fallar
 
     @calificaciones << datos_calificacion
-    { ok: true, titulo: @titulo_calificacion, tipo: @tipo_calificacion,
-      capitulo: @capitulo_calificacion, temporada: @temporada_calificacion,
+    { ok: true, descripcion: @descripcion_calificacion,
       puntaje: datos_calificacion[:puntaje] }
   end
 

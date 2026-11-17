@@ -48,11 +48,11 @@ describe AdaptadorApi do
   end
 
   it 'registra una calificacion exitosamente cuando la API responde 201' do
-    allow(http_client).to receive(:post).with('calificaciones', anything, anything).and_return(fake_response(201, '{"titulo":"Inception","puntaje":5}'))
+    allow(http_client).to receive(:post).with('calificaciones', anything, anything).and_return(fake_response(201, '{"descripcion":"Inception","puntaje":5}'))
     datos = { chat_id: '123', codigo: 'P1', puntaje: 5 }
     resultado = adaptador.registrar_calificacion(datos)
     expect(resultado[:ok]).to be true
-    expect(resultado[:titulo]).to eq('Inception')
+    expect(resultado[:descripcion]).to eq('Inception')
   end
 
   it 'devuelve error cuando la API rechaza la calificacion con 404' do
