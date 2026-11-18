@@ -53,7 +53,7 @@ deploy_test_job:
     - kubectl -n ${TEAM}-${CI_ENVIRONMENT_NAME} apply -f infra/${CI_ENVIRONMENT_NAME}.secrets.yaml
     - kubectl -n ${TEAM}-${CI_ENVIRONMENT_NAME} apply -f infra/${CI_ENVIRONMENT_NAME}.configmap.yaml
     - kubectl -n ${TEAM}-${CI_ENVIRONMENT_NAME} set image deployment/telegrambot telegrambot=$CI_REGISTRY_IMAGE:$VERSION
-    - kubectl -n ${TEAM}-${CI_ENVIRONMENT_NAME} rollout status deployment/telegrambot --timeout=180s
+    - kubectl -n ${TEAM}-${CI_ENVIRONMENT_NAME} rollout status deployment/telegrambot --timeout=300s
   only:
     - tags
 
@@ -70,6 +70,6 @@ deploy_prod_job:
     - kubectl -n ${TEAM}-${CI_ENVIRONMENT_NAME} apply -f infra/${CI_ENVIRONMENT_NAME}.secrets.yaml
     - kubectl -n ${TEAM}-${CI_ENVIRONMENT_NAME} apply -f infra/${CI_ENVIRONMENT_NAME}.configmap.yaml
     - kubectl -n ${TEAM}-${CI_ENVIRONMENT_NAME} set image deployment/telegrambot telegrambot=$CI_REGISTRY_IMAGE:$VERSION
-    - kubectl -n ${TEAM}-${CI_ENVIRONMENT_NAME} rollout status deployment/telegrambot --timeout=180s
+    - kubectl -n ${TEAM}-${CI_ENVIRONMENT_NAME} rollout status deployment/telegrambot --timeout=300s
   only:
     - tags
