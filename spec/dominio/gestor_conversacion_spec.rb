@@ -80,10 +80,12 @@ describe GestorConversacion do
       expect(respuesta).to include('☀️ Sugerencias para hoy', '🌤️ Día despejado: una peli y a disfrutar el resto del día', '🎥 The Matrix')
     end
 
-    it 'informa mensaje amigable cuando no hay sugerencias disponibles' do
+    it 'informa un mensaje generico sin encabezado cuando no hay sugerencias disponibles' do
       api_mock.sugerencias_mock = []
       respuesta = manager.procesar_mensaje(chat_id, user_name, 'Quiero sugerencias')
-      expect(respuesta).to include('Por el momento no tenemos sugerencias disponibles para vos.')
+
+      expect(respuesta).to eq(Mensajes::MENSAJE_SIN_SUGERENCIAS)
+      expect(respuesta).not_to include('Sugerencias por likes', 'Sugerencias para hoy')
     end
 
     it 'informa error si falla la llamada a sugerencias de la API' do

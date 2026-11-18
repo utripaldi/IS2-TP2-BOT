@@ -8,6 +8,7 @@ class Mensajes
 
   ICONOS_CLIMA = { 'serie' => '📺', 'miniserie' => '🎬', 'pelicula' => '🎥' }.freeze
   ENCABEZADO_CLIMA = "Sugerencias para hoy\n____________________________________".freeze
+  MENSAJE_SIN_SUGERENCIAS = '🍿😕 Por el momento no tenemos sugerencias disponibles para vos.'.freeze
 
   def self.mensaje_bienvenida
     '¡Bienvenido al bot de Netflix! 🍿✨ Vemos que no estás registrado ¿Cuál es tu nombre? 😊'
@@ -50,7 +51,7 @@ class Mensajes
   end
 
   def self.mensaje_sugerencias(sugerencias)
-    return mensaje_sugerencias_likes(sugerencias) if sugerencias.nil? || sugerencias.empty?
+    return MENSAJE_SIN_SUGERENCIAS if sugerencias.nil? || sugerencias.empty?
 
     primer = sugerencias.first
     es_clima = primer.key?(:clima) || primer.key?('clima')
@@ -58,9 +59,9 @@ class Mensajes
   end
 
   def self.mensaje_sugerencias_likes(sugerencias)
-    encabezado = "💡 Sugerencias por likes\n_______________________"
-    return "#{encabezado}\n\nPor el momento no tenemos sugerencias disponibles para vos." if sugerencias.nil? || sugerencias.empty?
+    return MENSAJE_SIN_SUGERENCIAS if sugerencias.nil? || sugerencias.empty?
 
+    encabezado = "💡 Sugerencias por likes\n_______________________"
     lineas = sugerencias.each_with_index.map do |sug, idx|
       "#{icono_posicion(idx + 1)} #{icono_tipo(sug[:tipo])} #{sug[:titulo]} - 👍 #{formatear_numero(sug[:likes].to_i)}"
     end
@@ -68,7 +69,7 @@ class Mensajes
   end
 
   def self.mensaje_sugerencias_clima(sugerencias)
-    return "☀️ #{ENCABEZADO_CLIMA}\n\nPor el momento no tenemos sugerencias disponibles para vos." if sugerencias.nil? || sugerencias.empty?
+    return MENSAJE_SIN_SUGERENCIAS if sugerencias.nil? || sugerencias.empty?
 
     sit = extraer_situacion_clima(sugerencias)
     encabezado = "#{sit == 'despejado' ? '☀️' : '🌧️'} #{ENCABEZADO_CLIMA}"
