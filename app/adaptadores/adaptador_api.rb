@@ -5,9 +5,10 @@ require 'semantic_logger'
 require_relative '../puertos/puerto_api'
 
 class AdaptadorApi < PuertoApi
-  def initialize(base_url = nil, http_client = nil)
+  def initialize(base_url = nil, http_client = nil, api_key = nil)
     super()
     @base_url = base_url || ENV['API_URL']
+    @api_key = api_key || ENV['BOT_API_KEY']
     @http_client = http_client || Faraday.new(url: @base_url)
     @logger = SemanticLogger['AdaptadorApi']
   end
@@ -85,6 +86,7 @@ class AdaptadorApi < PuertoApi
   def ejecutar_request
     cid = Thread.current[:cid] || "cid:#{SecureRandom.uuid}"
     @http_client.headers['cid'] = cid
+    @http_client.headers['X-Api-Key'] = @api_key if @api_key
     yield @http_client
   end
 

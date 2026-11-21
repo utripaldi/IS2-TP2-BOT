@@ -11,6 +11,7 @@ services:
         - .:/app
     environment:
         APP_MODE: "test"
+        BOT_API_KEY: "test_bot_api_key"
 networks:
   default:
     name: localdev
