@@ -93,6 +93,14 @@ def then_i_get_text(token, message_text)
     .to_return(status: 200, body: body.to_json, headers: {})
 end
 
+def configurar_sugerencia_detallada(api, adaptador_ia)
+  api.registrar_usuario(email: 'egutter@mail.com', nombre: 'Emilio', chat_id: '141733544')
+  api.sugerencias_mock = [{ codigo: 'P1', titulo: 'Inception', genero: 'Ficción', anio: 2010,
+                            director: 'Christopher Nolan', actores: 'Leonardo DiCaprio',
+                            sinopsis: 'A thief who steals corporate secrets...' }]
+  adaptador_ia.traduccion_mock = 'Un ladrón que roba secretos corporativos...'
+end
+
 def mensaje_agregado_a_lista_esperado
   "✅ ¡Agregado a tu lista!\n_______________________\n\n" \
     "🎥 Parasite\n\n" \
@@ -212,6 +220,14 @@ describe 'BotClient' do
     when_i_send_text('fake_token', 'Quiero sugerencias')
     then_i_get_text('fake_token', PresentadorSugerencias.render(MapeadorSugerenciasApi.desde_json(api.sugerencias_mock)))
     BotClient.new(api, ia, 'fake_token', 'error', nil).run_once
+  end
+
+  it 'devuelve sugerencia detallada con sinopsis traducida cuando la API retorna datos de OMDB' do
+    configurar_sugerencia_detallada(api, ia)
+    sug = MapeadorSugerenciasApi.desde_json(api.sugerencias_mock).con_sinopsis('Un ladrón que roba secretos corporativos...')
+    when_i_send_text(token, 'Quiero sugerencias')
+    then_i_get_text(token, PresentadorSugerencias.render(sug))
+    BotClient.new(api, ia, token, 'error', nil).run_once
   end
 
   it 'devuelve novedades cuando un usuario registrado las solicita' do
