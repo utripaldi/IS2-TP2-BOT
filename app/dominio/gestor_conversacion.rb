@@ -2,6 +2,7 @@ require_relative 'contexto_conversacion'
 require_relative 'interpretacion_ia'
 require_relative 'gestor_lista'
 require_relative '../mensajes'
+require_relative '../presentadores/presentador_sugerencias'
 
 class GestorConversacion
   REGEX_EMAIL = /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z]{2,}\b/i
@@ -59,10 +60,10 @@ class GestorConversacion
   end
 
   def obtener_sugerencias_para(usuario)
-    resultado = @puerto_api.obtener_sugerencias(usuario[:email])
-    return Mensajes.mensaje_sugerencias_error unless resultado[:ok]
+    sugerencia = @puerto_api.obtener_sugerencias(usuario[:email])
+    return Mensajes.mensaje_sugerencias_error if sugerencia.nil?
 
-    Mensajes.mensaje_sugerencias(resultado[:sugerencias])
+    PresentadorSugerencias.render(sugerencia)
   end
 
   def obtener_novedades

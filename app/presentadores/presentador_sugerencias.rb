@@ -1,0 +1,20 @@
+require_relative '../dominio/sugerencias_clima'
+require_relative '../dominio/sugerencias_likes'
+require_relative '../dominio/sugerencias_vacias'
+require_relative './presentador_sugerencias_clima'
+require_relative './presentador_sugerencias_likes'
+
+class PresentadorSugerencias
+  MENSAJE_SIN_SUGERENCIAS = '🍿😕 Por el momento no tenemos sugerencias disponibles para vos.'.freeze
+
+  def self.render(sugerencia)
+    case sugerencia
+    when SugerenciasClima
+      PresentadorSugerenciasClima.render(sugerencia)
+    when SugerenciasLikes
+      PresentadorSugerenciasLikes.render(sugerencia)
+    else
+      MENSAJE_SIN_SUGERENCIAS
+    end
+  end
+end

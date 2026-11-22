@@ -1,4 +1,5 @@
 require_relative '../puertos/puerto_api'
+require_relative './mapeador_sugerencias_api'
 
 class AdaptadorApiMock < PuertoApi
   EMAIL_REGEX = /\A[\w+\-.]+@[a-z\d-]+(\.[a-z]+)*\.[a-z]+\z/i
@@ -56,9 +57,9 @@ class AdaptadorApiMock < PuertoApi
   end
 
   def obtener_sugerencias(_email)
-    return { ok: false, error: 'Error simulado' } if @debe_fallar
+    return nil if @debe_fallar
 
-    { ok: true, sugerencias: @sugerencias_mock }
+    MapeadorSugerenciasApi.desde_json(@sugerencias_mock)
   end
 
   def obtener_novedades

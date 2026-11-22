@@ -4,6 +4,8 @@ require 'web_mock'
 # require 'vcr_helper'
 
 require "#{File.dirname(__FILE__)}/../app/bot_client"
+require "#{File.dirname(__FILE__)}/../app/presentadores/presentador_sugerencias"
+require "#{File.dirname(__FILE__)}/../app/adaptadores/mapeador_sugerencias_api"
 
 def when_i_send_text(token, message_text)
   body = { "ok": true, "result": [{ "update_id": 693_981_718,
@@ -200,7 +202,7 @@ describe 'BotClient' do
   it 'devuelve sugerencias de likes cuando un usuario registrado las solicita' do
     api.registrar_usuario(email: 'egutter@mail.com', nombre: 'Emilio', chat_id: '141733544')
     when_i_send_text(token, 'Quiero sugerencias')
-    then_i_get_text(token, Mensajes.mensaje_sugerencias_likes(api.sugerencias_mock))
+    then_i_get_text(token, PresentadorSugerencias.render(MapeadorSugerenciasApi.desde_json(api.sugerencias_mock)))
     BotClient.new(api, ia, token, 'error', nil).run_once
   end
 
@@ -208,7 +210,7 @@ describe 'BotClient' do
     api.registrar_usuario(email: 'egutter@mail.com', nombre: 'Emilio', chat_id: '141733544')
     api.sugerencias_mock = [{ codigo: 'P1', titulo: 'Inception', tipo: 'pelicula', clima: 'lluvia_hoy' }]
     when_i_send_text('fake_token', 'Quiero sugerencias')
-    then_i_get_text('fake_token', Mensajes.mensaje_sugerencias(api.sugerencias_mock))
+    then_i_get_text('fake_token', PresentadorSugerencias.render(MapeadorSugerenciasApi.desde_json(api.sugerencias_mock)))
     BotClient.new(api, ia, 'fake_token', 'error', nil).run_once
   end
 

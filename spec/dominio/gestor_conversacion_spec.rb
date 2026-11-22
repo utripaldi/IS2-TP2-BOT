@@ -2,6 +2,7 @@ require 'spec_helper'
 require_relative '../../app/dominio/gestor_conversacion'
 require_relative '../../app/adaptadores/adaptador_ia_mock'
 require_relative '../../app/adaptadores/adaptador_api_mock'
+require_relative '../../app/presentadores/presentador_sugerencias'
 
 describe GestorConversacion do
   let(:ia_mock) { AdaptadorIAMock.new }
@@ -88,7 +89,7 @@ describe GestorConversacion do
       api_mock.sugerencias_mock = []
       respuesta = manager.procesar_mensaje(chat_id, user_name, 'Quiero sugerencias')
 
-      expect(respuesta).to eq(Mensajes::MENSAJE_SIN_SUGERENCIAS)
+      expect(respuesta).to eq(PresentadorSugerencias::MENSAJE_SIN_SUGERENCIAS)
       expect(respuesta).not_to include('Sugerencias por likes', 'Sugerencias para hoy')
     end
 

@@ -4,6 +4,7 @@ require 'securerandom'
 require 'semantic_logger'
 require_relative '../puertos/puerto_api'
 require_relative './procesador_respuestas_api'
+require_relative './mapeador_sugerencias_api'
 
 class AdaptadorApi < PuertoApi
   def initialize(base_url = nil, http_client = nil, api_key = nil)
@@ -63,13 +64,13 @@ class AdaptadorApi < PuertoApi
 
   def obtener_sugerencias(email)
     response = ejecutar_request { |client| client.get('sugerencias', { email: email }) }
-    return { ok: false, error: 'Error al consultar sugerencias' } unless response&.status == 200
+    return nil unless response&.status == 200
 
     parsed = @procesador_respuestas.parsear(response.body)
-    { ok: true, sugerencias: parsed.is_a?(Array) ? parsed : [] }
+    MapeadorSugerenciasApi.desde_json(parsed.is_a?(Array) ? parsed : [])
   rescue StandardError => e
     @logger.error "Error en llamada a API de sugerencias: #{e.message}"
-    { ok: false, error: e.message }
+    nil
   end
 
   def obtener_novedades

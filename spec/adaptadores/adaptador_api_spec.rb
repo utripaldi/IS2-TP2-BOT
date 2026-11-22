@@ -70,22 +70,22 @@ describe AdaptadorApi do
     allow(http_client).to receive(:get).with('sugerencias', { email: 'juan@test.com' })
                                        .and_return(fake_response(200, json))
 
-    expect(adaptador.obtener_sugerencias('juan@test.com')[:sugerencias].first[:titulo]).to eq('Chernobyl')
+    sug = adaptador.obtener_sugerencias('juan@test.com')
+    expect(sug.items.first.titulo).to eq('Chernobyl')
   end
 
   it 'devuelve error al obtener sugerencias si la API responde con error' do
     allow(http_client).to receive(:get).with('sugerencias', { email: 'juan@test.com' })
                                        .and_return(fake_response(404, '{"error":"Usuario inexistente"}'))
 
-    resultado = adaptador.obtener_sugerencias('juan@test.com')
-    expect(resultado[:ok]).to be false
+    expect(adaptador.obtener_sugerencias('juan@test.com')).to be_nil
   end
 
   it 'devuelve error sin lanzar excepcion si la conexion al pedir sugerencias falla' do
     allow(http_client).to receive(:get).with('sugerencias', { email: 'juan@test.com' })
                                        .and_raise(Faraday::ConnectionFailed.new('timeout'))
 
-    expect(adaptador.obtener_sugerencias('juan@test.com')[:ok]).to be false
+    expect(adaptador.obtener_sugerencias('juan@test.com')).to be_nil
   end
 
   it 'obtiene las novedades exitosamente cuando la API responde 200' do
