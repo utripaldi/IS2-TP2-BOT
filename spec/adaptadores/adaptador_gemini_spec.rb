@@ -55,4 +55,22 @@ describe AdaptadorGemini do
     resultado = adaptador.interpretar('hola')
     expect(resultado.intencion).to eq(:error)
   end
+
+  describe '#traducir_al_espanol' do
+    let(:body_traduccion) do
+      { candidates: [{ content: { parts: [{ text: 'Un ladrón que roba secretos...' }] } }] }.to_json
+    end
+
+    it 'devuelve el texto traducido cuando Gemini responde 200' do
+      allow(http_client).to receive(:post).and_return(Struct.new(:status, :body).new(200, body_traduccion))
+      adaptador = described_class.new('fake_key', http_client)
+      expect(adaptador.traducir_al_espanol('A thief who steals...')).to eq('Un ladrón que roba secretos...')
+    end
+
+    it 'devuelve el texto original si falla la llamada o timeout' do
+      allow(http_client).to receive(:post).and_raise(Faraday::ConnectionFailed.new('timeout'))
+      adaptador = described_class.new('fake_key', http_client)
+      expect(adaptador.traducir_al_espanol('Original text')).to eq('Original text')
+    end
+  end
 end

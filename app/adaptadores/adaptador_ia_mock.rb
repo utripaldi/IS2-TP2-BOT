@@ -2,11 +2,16 @@ require_relative '../puertos/puerto_ia'
 require_relative '../dominio/interpretacion_ia'
 
 class AdaptadorIAMock < PuertoIA
-  attr_accessor :siguiente_respuesta
+  attr_accessor :siguiente_respuesta, :traduccion_mock
 
   def initialize(siguiente_respuesta = nil)
     super()
     @siguiente_respuesta = siguiente_respuesta
+    @traduccion_mock = nil
+  end
+
+  def traducir_al_espanol(texto)
+    @traduccion_mock || texto
   end
 
   def interpretar(mensaje_texto, contexto = ContextoConversacion.new)

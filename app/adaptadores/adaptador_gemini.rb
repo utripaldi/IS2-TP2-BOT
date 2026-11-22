@@ -28,7 +28,38 @@ class AdaptadorGemini < PuertoIA
     InterpretacionIA.new(:error)
   end
 
+  def traducir_al_espanol(texto)
+    return texto unless texto_traducible?(texto)
+
+    ejecutar_traduccion(texto)
+  rescue StandardError
+    texto
+  end
+
   private
+
+  def texto_traducible?(texto)
+    !@api_key.to_s.strip.empty? && !texto.to_s.strip.empty?
+  end
+
+  def ejecutar_traduccion(texto)
+    prompt = construir_prompt_traduccion(texto)
+    payload = { contents: [{ parts: [{ text: prompt }] }] }
+    url = "#{URL_BASE}?key=#{@api_key}"
+    response = @http_client.post(url, payload.to_json, { 'Content-Type' => 'application/json' })
+    return texto unless response&.status == 200
+
+    traduccion = extraer_texto(response.body)
+    traduccion.to_s.strip.empty? ? texto : traduccion.strip
+  end
+
+  def construir_prompt_traduccion(texto)
+    'Sos un traductor cinematográfico profesional. ' \
+      'Si el siguiente texto está en inglés o en otro idioma que no sea español, ' \
+      'traducilo a un español neutro y atractivo para una plataforma de streaming. ' \
+      'Si ya está en español, devolvelo exactamente igual sin cambios. ' \
+      "Devolvé únicamente la traducción, sin comillas ni comentarios adicionales:\n\n#{texto}"
+  end
 
   def construir_prompt(mensaje, contexto)
     'Sos el asistente conversacional inteligente del bot de Netflix en Telegram. ' \
