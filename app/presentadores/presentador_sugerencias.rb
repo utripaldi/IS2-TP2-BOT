@@ -1,6 +1,8 @@
+require_relative '../dominio/sugerencia_detallada'
 require_relative '../dominio/sugerencias_clima'
 require_relative '../dominio/sugerencias_likes'
 require_relative '../dominio/sugerencias_vacias'
+require_relative './presentador_sugerencia_detallada'
 require_relative './presentador_sugerencias_clima'
 require_relative './presentador_sugerencias_likes'
 
@@ -9,6 +11,8 @@ class PresentadorSugerencias
 
   def self.render(sugerencia)
     case sugerencia
+    when SugerenciaDetallada
+      PresentadorSugerenciaDetallada.render(sugerencia)
     when SugerenciasClima
       PresentadorSugerenciasClima.render(sugerencia)
     when SugerenciasLikes

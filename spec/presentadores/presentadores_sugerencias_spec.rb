@@ -1,7 +1,22 @@
 require 'spec_helper'
+require_relative '../../app/dominio/detalles_omdb'
 require_relative '../../app/presentadores/presentador_sugerencias'
 
 describe 'Presentadores de sugerencias' do
+  describe PresentadorSugerenciaDetallada do
+    let(:detalles) { DetallesOmdb.new(director: 'Nolan', actores: 'DiCaprio', sinopsis: 'Trama') }
+    let(:sug) { SugerenciaDetallada.new(titulo: 'Inception', genero: 'Acción', anio: 2010, detalles_omdb: detalles) }
+    let(:texto) { described_class.render(sug) }
+
+    it 'formatea encabezado y datos de la pelicula' do
+      expect(texto).to include('🎲 Sugerencia detallada', '📽 Inception', '📅 Año: 2010')
+    end
+
+    it 'formatea sinopsis, director y actores' do
+      expect(texto).to include("📝 Sinopsis\nTrama", "👤 Director\nNolan", "🎭 Actores\nDiCaprio")
+    end
+  end
+
   describe PresentadorSugerenciasClima do
     let(:item_peli) { SugerenciasClima::Item.new(titulo: 'Inception', tipo: 'pelicula') }
     let(:item_serie) { SugerenciasClima::Item.new(titulo: 'Chernobyl', tipo: 'miniserie') }
@@ -29,6 +44,13 @@ describe 'Presentadores de sugerencias' do
   end
 
   describe PresentadorSugerencias do
+    let(:detalles) { DetallesOmdb.new(director: 'Nolan', actores: 'DiCaprio', sinopsis: 'Trama') }
+    let(:sug) { SugerenciaDetallada.new(titulo: 'Inception', genero: 'Acción', anio: 2010, detalles_omdb: detalles) }
+
+    it 'despacha a sugerencia detallada' do
+      expect(described_class.render(sug)).to include('🎲 Sugerencia detallada')
+    end
+
     it 'despacha a sugerencias vacias' do
       expect(described_class.render(SugerenciasVacias.new)).to eq(
         '🍿😕 Por el momento no tenemos sugerencias disponibles para vos.'
