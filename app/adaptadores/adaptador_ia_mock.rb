@@ -35,13 +35,36 @@ class AdaptadorIAMock < PuertoIA
 
   def interpretar_intencion(texto, email_match, contexto)
     return interpretar_email_o_registro(texto, email_match) if email_match
+
+    interpretar_sin_email(texto, contexto)
+  end
+
+  def interpretar_sin_email(texto, contexto)
+    return interpretar_agregar_a_lista(texto) if agregar_a_lista_solicitada?(texto)
     return InterpretacionIA.new(:pedir_sugerencias) if sugerencias_solicitadas?(texto)
     return InterpretacionIA.new(:pedir_novedades) if novedades_solicitadas?(texto)
     return InterpretacionIA.new(:dar_nombre, nombre: texto) if contexto.estado == :esperando_nombre
-    return InterpretacionIA.new(:buscar_contenido, titulo: texto.sub(/buscar\s+/i, '')) if texto.downcase.start_with?('buscar ')
+    return interpretar_busqueda(texto) if texto.downcase.start_with?('buscar ')
     return InterpretacionIA.new(:saludo) if texto.downcase.include?('hola')
 
     InterpretacionIA.new(:dar_nombre, nombre: texto)
+  end
+
+  def interpretar_busqueda(texto)
+    InterpretacionIA.new(:buscar_contenido, titulo: texto.sub(/buscar\s+/i, ''))
+  end
+
+  def agregar_a_lista_solicitada?(texto)
+    texto = texto.downcase
+    texto.include?('lista') && (texto.include?('agregar') || texto.include?('sumar'))
+  end
+
+  def interpretar_agregar_a_lista(texto)
+    InterpretacionIA.new(:agregar_a_lista, titulo: extraer_titulo_lista(texto))
+  end
+
+  def extraer_titulo_lista(texto)
+    texto[/(?:agregar|sumar)\s+(.+?)\s+a\s+mi\s+lista/i, 1]&.strip
   end
 
   def sugerencias_solicitadas?(texto)

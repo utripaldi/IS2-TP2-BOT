@@ -36,8 +36,8 @@ class AdaptadorGemini < PuertoIA
       "Mensaje: '#{mensaje}'. Contexto: #{contexto.to_h.to_json}. " \
       'Devuelve un JSON con: ' \
       "'intencion' (saludo, registrarse, dar_nombre, dar_email, pedir_sugerencias, " \
-      'pedir_novedades, ayuda, desconocido) ' \
-      "y 'datos' (objeto con campos relevantes como 'nombre', 'email')."
+      'pedir_novedades, agregar_a_lista, ayuda, desconocido) ' \
+      "y 'datos' (objeto con campos relevantes como 'nombre', 'email', 'titulo')."
   end
 
   def procesar_respuesta(body)
@@ -70,6 +70,7 @@ class AdaptadorGemini < PuertoIA
     datos = resultado[:datos] || {}
     datos[:email] ||= resultado[:email]
     datos[:nombre] ||= resultado[:nombre]
+    datos[:titulo] ||= resultado[:titulo]
     datos
   end
 end
