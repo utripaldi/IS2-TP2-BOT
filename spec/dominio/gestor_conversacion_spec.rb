@@ -140,7 +140,7 @@ describe GestorConversacion do
       expect(respuesta).to eq(MensajesLista.contenido_inexistente)
     end
 
-    it 'solicita el titulo cuando no fue indicado' do
+    it 'solicita el titulo en el mismo mensaje cuando no fue indicado' do
       respuesta = manager.procesar_mensaje(chat_id, user_name, 'Quiero agregar a mi lista')
       expect(respuesta).to eq(MensajesLista.titulo_requerido)
       expect(api_mock.agregados_a_lista).to be_empty

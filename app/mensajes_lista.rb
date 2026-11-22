@@ -33,7 +33,7 @@ class MensajesLista
   end
 
   def self.titulo_requerido
-    'Decime qué película, serie o miniserie querés agregar a tu lista.'
+    'Indicame el título en el mismo mensaje. Por ejemplo: "Agregar Parasite a mi lista".'
   end
 
   def self.error_al_agregar
