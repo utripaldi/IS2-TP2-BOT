@@ -19,6 +19,10 @@ describe GestorConversacion do
     api_mock.descripcion_calificacion = descripcion
   end
 
+  def resultado_lista(agregado:, cantidad:)
+    { ok: true, contenido: { titulo: 'Parasite', tipo: 'pelicula' }, cantidad: cantidad, agregado: agregado }
+  end
+
   it 'inicia la conversacion pidiendo el nombre a un usuario no registrado' do
     respuesta = manager.procesar_mensaje(chat_id, user_name, 'Hola')
     expect(respuesta).to include('¡Bienvenido al bot de Netflix! 🍿✨')
@@ -110,6 +114,42 @@ describe GestorConversacion do
       api_mock.debe_fallar = true
       respuesta = manager.procesar_mensaje(chat_id, user_name, 'Quiero ver novedades')
       expect(respuesta).to eq(Mensajes.mensaje_novedades_error)
+    end
+
+    it 'agrega un contenido a la lista del usuario registrado' do
+      respuesta = manager.procesar_mensaje(chat_id, user_name, 'Quiero agregar Inception a mi lista')
+      expect(respuesta).to eq(MensajesLista.contenido_agregado('Inception', 'pelicula', 1))
+      expect(api_mock.agregados_a_lista.last).to eq(email: 'pepito@mail.com', titulo: 'Inception')
+    end
+
+    it 'informa cuando el contenido ya estaba en la lista' do
+      api_mock.resultado_lista_mock = resultado_lista(agregado: false, cantidad: 8)
+      respuesta = manager.procesar_mensaje(chat_id, user_name, 'Quiero agregar Parasite a mi lista')
+      expect(respuesta).to eq(MensajesLista.contenido_duplicado('Parasite', 'pelicula', 8))
+    end
+
+    it 'informa cuando la lista esta llena' do
+      api_mock.resultado_lista_mock = { ok: false, tipo_error: :lista_llena }
+      respuesta = manager.procesar_mensaje(chat_id, user_name, 'Quiero agregar Parasite a mi lista')
+      expect(respuesta).to eq(MensajesLista.lista_llena)
+    end
+
+    it 'informa cuando el contenido no existe' do
+      api_mock.resultado_lista_mock = { ok: false, tipo_error: :contenido_inexistente }
+      respuesta = manager.procesar_mensaje(chat_id, user_name, 'Quiero agregar Desconocida a mi lista')
+      expect(respuesta).to eq(MensajesLista.contenido_inexistente)
+    end
+
+    it 'solicita el titulo cuando no fue indicado' do
+      respuesta = manager.procesar_mensaje(chat_id, user_name, 'Quiero agregar a mi lista')
+      expect(respuesta).to eq(MensajesLista.titulo_requerido)
+      expect(api_mock.agregados_a_lista).to be_empty
+    end
+
+    it 'informa un error si no se pudo agregar el contenido a la lista' do
+      api_mock.debe_fallar = true
+      respuesta = manager.procesar_mensaje(chat_id, user_name, 'Quiero sumar Inception a mi lista')
+      expect(respuesta).to eq(MensajesLista.error_al_agregar)
     end
   end
 

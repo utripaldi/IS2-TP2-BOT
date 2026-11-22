@@ -1,5 +1,6 @@
 require_relative 'contexto_conversacion'
 require_relative 'interpretacion_ia'
+require_relative 'gestor_lista'
 require_relative '../mensajes'
 
 class GestorConversacion
@@ -10,6 +11,7 @@ class GestorConversacion
   def initialize(puerto_ia, puerto_api)
     @puerto_ia = puerto_ia.is_a?(PuertoIA) ? puerto_ia : puerto_api
     @puerto_api = puerto_api.is_a?(PuertoApi) ? puerto_api : puerto_ia
+    @gestor_lista = GestorLista.new(@puerto_api)
     @sesiones = {}
   end
 
@@ -49,6 +51,8 @@ class GestorConversacion
       obtener_sugerencias_para(usuario)
     when :pedir_novedades
       obtener_novedades
+    when :agregar_a_lista
+      @gestor_lista.agregar(usuario, interpretacion.titulo)
     else
       Mensajes.mensaje_default_registrado(usuario[:nombre])
     end
