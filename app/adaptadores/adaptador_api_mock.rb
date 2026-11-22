@@ -5,12 +5,13 @@ class AdaptadorApiMock < PuertoApi
 
   attr_accessor :debe_fallar, :descripcion_calificacion, :sugerencias_mock,
                 :novedades_mock
-  attr_reader :calificaciones
+  attr_reader :calificaciones, :agregados_a_lista
 
   def initialize
     super()
     @usuarios = {}
     @calificaciones = []
+    @agregados_a_lista = []
     @debe_fallar = false
     @descripcion_calificacion = 'Inception'
     @sugerencias_mock = [
@@ -63,5 +64,13 @@ class AdaptadorApiMock < PuertoApi
     return { ok: false, error: 'Error simulado' } if @debe_fallar
 
     { ok: true, novedades: @novedades_mock }
+  end
+
+  def agregar_a_lista(datos_contenido)
+    return { ok: false, error: 'Error simulado' } if @debe_fallar
+
+    @agregados_a_lista << datos_contenido.dup
+    { ok: true, contenido: { titulo: datos_contenido[:titulo] },
+      cantidad: @agregados_a_lista.size }
   end
 end

@@ -18,4 +18,8 @@ class PuertoApi
   def obtener_novedades
     raise NotImplementedError, 'Los adaptadores de API deben implementar #obtener_novedades'
   end
+
+  def agregar_a_lista(_datos_contenido)
+    raise NotImplementedError, 'Los adaptadores de API deben implementar #agregar_a_lista'
+  end
 end

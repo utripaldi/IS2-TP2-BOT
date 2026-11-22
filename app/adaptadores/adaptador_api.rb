@@ -83,6 +83,22 @@ class AdaptadorApi < PuertoApi
     { ok: false, error: e.message }
   end
 
+  def agregar_a_lista(datos_contenido)
+    payload = {
+      email: datos_contenido[:email],
+      titulo: datos_contenido[:titulo]
+    }.to_json
+
+    response = ejecutar_request do |client|
+      client.post('lista', payload, { 'Content-Type' => 'application/json' })
+    end
+
+    @procesador_respuestas.agregar_a_lista(response)
+  rescue StandardError => e
+    @logger.error "Error en llamada a API de agregar a lista: #{e.message}"
+    { ok: false, error: e.message }
+  end
+
   private
 
   def ejecutar_request

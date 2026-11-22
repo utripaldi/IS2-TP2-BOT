@@ -5,6 +5,8 @@ require_relative '../../app/adaptadores/adaptador_api'
 describe AdaptadorApi do
   let(:http_client) { instance_double(Faraday::Connection) }
   let(:adaptador) { described_class.new('http://fake-api:3000', http_client) }
+  let(:datos_lista) { { email: 'juan@test.com', titulo: 'Inception' } }
+  let(:payload_lista) { datos_lista.to_json }
 
   before(:each) do
     allow(http_client).to receive(:headers).and_return({})
@@ -110,5 +112,33 @@ describe AdaptadorApi do
                                        .and_raise(Faraday::ConnectionFailed.new('timeout'))
 
     expect(adaptador.obtener_novedades[:ok]).to be false
+  end
+
+  it 'agrega un contenido a la lista cuando la API responde 201' do
+    allow(http_client).to receive(:post).with('lista', payload_lista, anything).and_return(fake_response(201, '{"codigo":"P1","titulo":"Inception","tipo":"pelicula","cantidad":1}'))
+    resultado = adaptador.agregar_a_lista(datos_lista)
+    expect(resultado[:ok]).to be true
+    expect(resultado[:contenido]).to include(titulo: 'Inception', tipo: 'pelicula')
+    expect(resultado[:cantidad]).to eq(1)
+  end
+
+  it 'devuelve el error de limite de la API al agregar a la lista' do
+    allow(http_client).to receive(:post).and_return(fake_response(400, '{"error":"Se alcanzó el límite máximo de 20 contenidos en la lista"}'))
+    resultado = adaptador.agregar_a_lista(datos_lista)
+    expect(resultado[:ok]).to be false
+    expect(resultado[:error]).to include('límite máximo')
+  end
+
+  it 'devuelve el error de contenido inexistente al agregar a la lista' do
+    allow(http_client).to receive(:post).and_return(fake_response(404, '{"error":"Contenido inexistente en el catálogo"}'))
+    resultado = adaptador.agregar_a_lista(email: 'juan@test.com', titulo: 'Desconocido')
+    expect(resultado[:ok]).to be false
+    expect(resultado[:error]).to include('Contenido inexistente')
+  end
+
+  it 'devuelve error si falla la conexion al agregar a la lista' do
+    allow(http_client).to receive(:post).and_raise(Faraday::ConnectionFailed.new('timeout'))
+    resultado = adaptador.agregar_a_lista(datos_lista)
+    expect(resultado[:ok]).to be false
   end
 end

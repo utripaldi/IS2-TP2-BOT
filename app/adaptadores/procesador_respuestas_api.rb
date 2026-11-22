@@ -20,4 +20,18 @@ class ProcesadorRespuestasApi
 
     { ok: false, error: body[:error] || 'Error al calificar' }
   end
+
+  def agregar_a_lista(response)
+    body = parsear(response&.body)
+    return respuesta_lista_exitosa(body) if response&.status == 201
+
+    { ok: false, error: body[:error] || 'Error al agregar a la lista' }
+  end
+
+  private
+
+  def respuesta_lista_exitosa(body)
+    contenido = { codigo: body[:codigo], titulo: body[:titulo], tipo: body[:tipo] }
+    { ok: true, contenido: contenido, cantidad: body[:cantidad] }
+  end
 end
