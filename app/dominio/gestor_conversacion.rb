@@ -63,7 +63,17 @@ class GestorConversacion
     sugerencia = @puerto_api.obtener_sugerencias(usuario[:email])
     return Mensajes.mensaje_sugerencias_error if sugerencia.nil?
 
+    sugerencia = traducir_sinopsis(sugerencia)
     PresentadorSugerencias.render(sugerencia)
+  end
+
+  def traducir_sinopsis(sugerencia)
+    return sugerencia unless sugerencia.is_a?(SugerenciaDetallada)
+
+    traducida = @puerto_ia.traducir_al_espanol(sugerencia.sinopsis)
+    return sugerencia if traducida.nil? || traducida.strip.empty?
+
+    sugerencia.con_sinopsis(traducida)
   end
 
   def obtener_novedades

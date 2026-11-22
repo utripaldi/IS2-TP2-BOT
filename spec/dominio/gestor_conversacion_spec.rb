@@ -24,6 +24,13 @@ describe GestorConversacion do
     { ok: true, contenido: { titulo: 'Parasite', tipo: 'pelicula' }, cantidad: cantidad, agregado: agregado }
   end
 
+  def configurar_sugerencia_detallada(api, adaptador_ia)
+    api.sugerencias_mock = [{ codigo: 'P1', titulo: 'Parasite', genero: 'Drama', anio: 2019,
+                              tipo: 'pelicula', director: 'Bong Joon Ho', actores: 'Song Kang-ho',
+                              sinopsis: 'A poor family...' }]
+    adaptador_ia.traduccion_mock = 'Una familia pobre se infiltra...'
+  end
+
   it 'inicia la conversacion pidiendo el nombre a un usuario no registrado' do
     respuesta = manager.procesar_mensaje(chat_id, user_name, 'Hola')
     expect(respuesta).to include('¡Bienvenido al bot de Netflix! 🍿✨')
@@ -83,6 +90,12 @@ describe GestorConversacion do
       api_mock.sugerencias_mock = [{ codigo: 'P1', titulo: 'The Matrix', tipo: 'pelicula', clima: 'despejado' }]
       respuesta = manager.procesar_mensaje(chat_id, user_name, 'Quiero sugerencias')
       expect(respuesta).to include('☀️ Sugerencias para hoy', '🌤️ Día despejado: una peli y a disfrutar el resto del día', '🎥 The Matrix')
+    end
+
+    it 'devuelve sugerencia detallada cuando la API retorna datos enriquecidos' do
+      configurar_sugerencia_detallada(api_mock, ia_mock)
+      respuesta = manager.procesar_mensaje(chat_id, user_name, 'Quiero sugerencias')
+      expect(respuesta).to include("🎲 Sugerencia detallada\n────────────────────────", 'Una familia pobre se infiltra...')
     end
 
     it 'informa un mensaje generico sin encabezado cuando no hay sugerencias disponibles' do
