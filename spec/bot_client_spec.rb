@@ -108,6 +108,12 @@ def mensaje_agregado_a_lista_esperado
     '🍿 ¡Ya lo tenés a mano para verlo más adelante!'
 end
 
+def mensaje_lista_esperado
+  "📋 Mi lista\n_______________________\n\n" \
+    "🎥 Películas\n• El Padrino · Crimen · 1972\n\n" \
+    '📂 Tenés 1 de 20 contenidos guardados.'
+end
+
 def then_i_get_keyboard_message(token, message_text)
   body = { "ok": true,
            "result": { "message_id": 12,
@@ -242,6 +248,14 @@ describe 'BotClient' do
     api.resultado_lista_mock = { ok: true, contenido: { titulo: 'Parasite', tipo: 'pelicula' }, cantidad: 8, agregado: true }
     when_i_send_text(token, 'Quiero agregar Parasite a mi lista')
     then_i_get_text(token, mensaje_agregado_a_lista_esperado)
+    BotClient.new(api, ia, token, 'error', nil).run_once
+  end
+
+  it 'muestra la lista del usuario y envia el mensaje esperado' do
+    api.registrar_usuario(email: 'egutter@mail.com', nombre: 'Emilio', chat_id: '141733544')
+    api.lista_mock = { peliculas: [{ titulo: 'El Padrino', genero: 'Crimen', anio: 1972 }], series: [], miniseries: [] }
+    when_i_send_text(token, 'Quiero ver mi lista')
+    then_i_get_text(token, mensaje_lista_esperado)
     BotClient.new(api, ia, token, 'error', nil).run_once
   end
 end
