@@ -7,6 +7,10 @@ describe AdaptadorApi do
   let(:adaptador) { described_class.new('http://fake-api:3000', http_client) }
   let(:datos_lista) { { email: 'juan@test.com', titulo: 'Inception' } }
   let(:payload_lista) { datos_lista.to_json }
+  let(:lista_api) do
+    { peliculas: [{ titulo: 'Avatar', genero: 'Ciencia Ficcion', anio: 2009 }],
+      series: [], miniseries: [] }
+  end
 
   before(:each) do
     allow(http_client).to receive(:headers).and_return({})
@@ -139,5 +143,24 @@ describe AdaptadorApi do
     allow(http_client).to receive(:post).and_raise(Faraday::ConnectionFailed.new('timeout'))
     resultado = adaptador.agregar_a_lista(datos_lista)
     expect(resultado[:ok]).to be false
+  end
+
+  it 'obtiene la lista del usuario cuando la API responde 200' do
+    allow(http_client).to receive(:get).with('lista', { email: 'juan@test.com' }).and_return(fake_response(200, lista_api.to_json))
+    resultado = adaptador.obtener_lista('juan@test.com')
+    expect(resultado[:ok]).to be true
+    expect(resultado[:lista]).to eq(lista_api)
+  end
+
+  it 'devuelve el error de la API al obtener la lista' do
+    allow(http_client).to receive(:get).and_return(fake_response(404, '{"error":"Usuario inexistente","codigo_error":"usuario_inexistente"}'))
+    resultado = adaptador.obtener_lista('inexistente@test.com')
+    expect(resultado[:ok]).to be false
+    expect(resultado[:tipo_error]).to eq(:usuario_inexistente)
+  end
+
+  it 'devuelve error si falla la conexion al obtener la lista' do
+    allow(http_client).to receive(:get).and_raise(Faraday::ConnectionFailed.new('timeout'))
+    expect(adaptador.obtener_lista('juan@test.com')[:ok]).to be false
   end
 end

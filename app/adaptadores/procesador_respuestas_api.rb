@@ -32,6 +32,17 @@ class ProcesadorRespuestasApi
     }
   end
 
+  def obtener_lista(response)
+    body = parsear(response&.body)
+    return { ok: true, lista: body } if response&.status == 200
+
+    {
+      ok: false,
+      error: body[:error] || 'Error al obtener la lista',
+      tipo_error: body[:codigo_error]&.to_sym
+    }
+  end
+
   private
 
   def respuesta_lista_exitosa(body)

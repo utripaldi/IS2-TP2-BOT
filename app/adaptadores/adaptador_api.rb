@@ -100,6 +100,14 @@ class AdaptadorApi < PuertoApi
     { ok: false, error: e.message }
   end
 
+  def obtener_lista(email)
+    response = ejecutar_request { |client| client.get('lista', { email: email }) }
+    @procesador_respuestas.obtener_lista(response)
+  rescue StandardError => e
+    @logger.error "Error en llamada a API para obtener la lista: #{e.message}"
+    { ok: false, error: e.message }
+  end
+
   private
 
   def ejecutar_request
