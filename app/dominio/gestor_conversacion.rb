@@ -10,8 +10,8 @@ class GestorConversacion
   attr_reader :puerto_ia, :puerto_api
 
   def initialize(puerto_ia, puerto_api)
-    @puerto_ia = puerto_ia.is_a?(PuertoIA) ? puerto_ia : puerto_api
-    @puerto_api = puerto_api.is_a?(PuertoApi) ? puerto_api : puerto_ia
+    @puerto_ia = puerto_ia
+    @puerto_api = puerto_api
     @gestor_lista = GestorLista.new(@puerto_api)
     @sesiones = {}
   end

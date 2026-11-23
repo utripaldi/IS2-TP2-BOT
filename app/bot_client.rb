@@ -53,7 +53,7 @@ class BotClient
   end
 
   def configurar_conversacion(adaptador_api, adaptador_ia)
-    @gestor_conversacion = GestorConversacion.new(adaptador_api, adaptador_ia)
+    @gestor_conversacion = GestorConversacion.new(adaptador_ia, adaptador_api)
     Routes.gestor_conversacion = @gestor_conversacion
   end
 
