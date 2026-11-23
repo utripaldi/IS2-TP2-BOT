@@ -19,9 +19,8 @@ class GestorConversacion
   def procesar_mensaje(chat_id, username, texto)
     cid = chat_id.to_s
     usuario = @puerto_api.buscar_usuario_por_chat_id(cid)
-    sesion = sesion_para(cid, username)
-    contexto = ContextoConversacion.new(estado: sesion[:estado], nombre: sesion[:nombre], registrado: !usuario.nil?)
-    interpretacion = @puerto_ia.interpretar(texto, contexto)
+    sesion = sesion_para(cid, username).marcar_registrado(valor: !usuario.nil?)
+    interpretacion = @puerto_ia.interpretar(texto, sesion)
     return Mensajes.mensaje_error_ia if interpretacion.intencion == :error
 
     usuario ? manejar_usuario_registrado(usuario, interpretacion) : manejar_usuario_no_registrado(sesion, cid, interpretacion, texto)
@@ -41,7 +40,7 @@ class GestorConversacion
   private
 
   def sesion_para(chat_id, username)
-    @sesiones[chat_id] ||= { estado: :inicio, nombre: nil, email: nil, username: username }
+    @sesiones[chat_id] ||= ContextoConversacion.new(username: username)
   end
 
   def manejar_usuario_registrado(usuario, interpretacion)
@@ -87,14 +86,14 @@ class GestorConversacion
 
   def manejar_usuario_no_registrado(sesion, chat_id, interpretacion, texto)
     actualizar_datos_sesion(sesion, interpretacion, texto)
-    return registrar_en_api_y_responder(sesion, chat_id) if sesion[:nombre] && sesion[:email]
+    return registrar_en_api_y_responder(sesion, chat_id) if sesion.datos_completos?
 
-    if sesion[:nombre].nil?
-      sesion[:estado] = :esperando_nombre
+    if sesion.nombre.nil?
+      sesion.esperando_nombre!
       Mensajes.mensaje_bienvenida
     else
-      sesion[:estado] = :esperando_email
-      Mensajes.mensaje_pedir_email(sesion[:nombre])
+      sesion.esperando_email!
+      Mensajes.mensaje_pedir_email(sesion.nombre)
     end
   end
 
@@ -104,29 +103,29 @@ class GestorConversacion
   end
 
   def extraer_nombre(sesion, interpretacion, texto)
-    return if sesion[:nombre]
+    return if sesion.nombre
 
-    nombre = interpretacion.nombre || (texto if sesion[:estado] == :esperando_nombre)
-    sesion[:nombre] = nombre.to_s.strip if nombre
+    nombre = interpretacion.nombre || (texto if sesion.estado == :esperando_nombre)
+    sesion.registrar_nombre(nombre.to_s.strip) if nombre
   end
 
   def extraer_email(sesion, interpretacion, texto)
-    return if sesion[:email]
+    return if sesion.email
 
     email = interpretacion.email || texto.to_s[REGEX_EMAIL]
-    sesion[:email] = email if email
+    sesion.registrar_email(email) if email
   end
 
   def registrar_en_api_y_responder(sesion, chat_id)
-    nombre = sesion[:nombre]
-    email = sesion[:email]
+    nombre = sesion.nombre
+    email = sesion.email
     resultado = @puerto_api.registrar_usuario(
       email: email, nombre: nombre,
-      chat_id: chat_id, username: sesion[:username]
+      chat_id: chat_id, username: sesion.username
     )
     return Mensajes.mensaje_usuario_creado(nombre, email) if resultado[:ok]
 
-    sesion[:email] = nil
+    sesion.descartar_email
     Mensajes.mensaje_email_invalido
   end
 end

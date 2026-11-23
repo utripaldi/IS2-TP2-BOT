@@ -62,9 +62,14 @@ class AdaptadorGemini < PuertoIA
   end
 
   def construir_prompt(mensaje, contexto)
+    datos_contexto = {
+      estado: contexto.estado,
+      nombre: contexto.nombre,
+      registrado: contexto.registrado
+    }
     'Sos el asistente conversacional inteligente del bot de Netflix en Telegram. ' \
       'Analiza el mensaje del usuario y su contexto para clasificar su intención y extraer entidades. ' \
-      "Mensaje: '#{mensaje}'. Contexto: #{contexto.to_h.to_json}. " \
+      "Mensaje: '#{mensaje}'. Contexto: #{datos_contexto.to_json}. " \
       'Devuelve un JSON con: ' \
       "'intencion' (saludo, registrarse, dar_nombre, dar_email, pedir_sugerencias, " \
       'pedir_novedades, agregar_a_lista, ver_lista, ayuda, desconocido) ' \
