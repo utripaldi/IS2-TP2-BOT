@@ -1,18 +1,16 @@
 require_relative 'contexto_conversacion'
 require_relative 'interpretacion_ia'
 require_relative 'gestor_lista'
+require_relative 'registrar_usuario'
 require_relative '../mensajes'
 require_relative '../presentadores/presentador_sugerencias'
 
 class GestorConversacion
-  REGEX_EMAIL = /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z]{2,}\b/i
-
-  attr_reader :puerto_ia, :puerto_api
-
   def initialize(puerto_ia, puerto_api)
     @puerto_ia = puerto_ia
     @puerto_api = puerto_api
     @gestor_lista = GestorLista.new(@puerto_api)
+    @registrar_usuario = RegistrarUsuario.new(@puerto_api)
     @sesiones = {}
   end
 
@@ -85,47 +83,6 @@ class GestorConversacion
   end
 
   def manejar_usuario_no_registrado(sesion, chat_id, interpretacion, texto)
-    actualizar_datos_sesion(sesion, interpretacion, texto)
-    return registrar_en_api_y_responder(sesion, chat_id) if sesion.datos_completos?
-
-    if sesion.nombre.nil?
-      sesion.esperando_nombre!
-      Mensajes.mensaje_bienvenida
-    else
-      sesion.esperando_email!
-      Mensajes.mensaje_pedir_email(sesion.nombre)
-    end
-  end
-
-  def actualizar_datos_sesion(sesion, interpretacion, texto)
-    extraer_nombre(sesion, interpretacion, texto)
-    extraer_email(sesion, interpretacion, texto)
-  end
-
-  def extraer_nombre(sesion, interpretacion, texto)
-    return if sesion.nombre
-
-    nombre = interpretacion.nombre || (texto if sesion.estado == :esperando_nombre)
-    sesion.registrar_nombre(nombre.to_s.strip) if nombre
-  end
-
-  def extraer_email(sesion, interpretacion, texto)
-    return if sesion.email
-
-    email = interpretacion.email || texto.to_s[REGEX_EMAIL]
-    sesion.registrar_email(email) if email
-  end
-
-  def registrar_en_api_y_responder(sesion, chat_id)
-    nombre = sesion.nombre
-    email = sesion.email
-    resultado = @puerto_api.registrar_usuario(
-      email: email, nombre: nombre,
-      chat_id: chat_id, username: sesion.username
-    )
-    return Mensajes.mensaje_usuario_creado(nombre, email) if resultado[:ok]
-
-    sesion.descartar_email
-    Mensajes.mensaje_email_invalido
+    @registrar_usuario.mensaje_para(sesion, chat_id, interpretacion, texto)
   end
 end

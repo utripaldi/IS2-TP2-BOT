@@ -1,4 +1,6 @@
 class ContextoConversacion
+  REGEX_EMAIL = /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z]{2,}\b/i
+
   attr_reader :estado, :nombre, :email, :username, :registrado
 
   def initialize(estado: :inicio, nombre: nil, email: nil, username: nil, registrado: false)
@@ -28,19 +30,36 @@ class ContextoConversacion
     self
   end
 
-  def registrar_nombre(valor)
-    @nombre = valor
+  def completar_nombre(candidato, texto = nil)
+    return self if @nombre
+
+    valor = candidato || (texto if @estado == :esperando_nombre)
+    valor = valor.to_s.strip
+    @nombre = valor unless valor.empty?
     self
   end
 
-  def registrar_email(valor)
-    @email = valor
+  def completar_email(candidato, texto = nil)
+    return self if @email
+
+    valor = candidato || texto.to_s[REGEX_EMAIL]
+    @email = valor unless valor.nil? || valor.to_s.strip.empty?
     self
   end
 
   def descartar_email
     @email = nil
     self
+  end
+
+  def solicitar_dato_faltante
+    if @nombre.nil?
+      esperando_nombre!
+      :nombre
+    else
+      esperando_email!
+      :email
+    end
   end
 
   def datos_completos?
