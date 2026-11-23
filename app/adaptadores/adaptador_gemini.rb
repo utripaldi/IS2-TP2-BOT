@@ -67,7 +67,7 @@ class AdaptadorGemini < PuertoIA
       "Mensaje: '#{mensaje}'. Contexto: #{contexto.to_h.to_json}. " \
       'Devuelve un JSON con: ' \
       "'intencion' (saludo, registrarse, dar_nombre, dar_email, pedir_sugerencias, " \
-      'pedir_novedades, agregar_a_lista, ayuda, desconocido) ' \
+      'pedir_novedades, agregar_a_lista, ver_lista, ayuda, desconocido) ' \
       "y 'datos' (objeto con campos relevantes como 'nombre', 'email', 'titulo')."
   end
 

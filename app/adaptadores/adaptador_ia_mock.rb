@@ -45,7 +45,19 @@ class AdaptadorIAMock < PuertoIA
   end
 
   def interpretar_sin_email(texto, contexto)
+    intencion_lista = interpretar_intencion_lista(texto)
+    return intencion_lista if intencion_lista
+
+    interpretar_otras_intenciones(texto, contexto)
+  end
+
+  def interpretar_intencion_lista(texto)
     return interpretar_agregar_a_lista(texto) if agregar_a_lista_solicitada?(texto)
+
+    InterpretacionIA.new(:ver_lista) if ver_lista_solicitada?(texto)
+  end
+
+  def interpretar_otras_intenciones(texto, contexto)
     return InterpretacionIA.new(:pedir_sugerencias) if sugerencias_solicitadas?(texto)
     return InterpretacionIA.new(:pedir_novedades) if novedades_solicitadas?(texto)
     return InterpretacionIA.new(:dar_nombre, nombre: texto) if contexto.estado == :esperando_nombre
@@ -66,6 +78,11 @@ class AdaptadorIAMock < PuertoIA
 
   def interpretar_agregar_a_lista(texto)
     InterpretacionIA.new(:agregar_a_lista, titulo: extraer_titulo_lista(texto))
+  end
+
+  def ver_lista_solicitada?(texto)
+    texto = texto.downcase
+    texto.include?('lista') && %w[ver mostr consult tengo].any? { |expresion| texto.include?(expresion) }
   end
 
   def extraer_titulo_lista(texto)
