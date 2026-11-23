@@ -34,8 +34,24 @@ class AdaptadorIAMock < PuertoIA
 
   def normalizar_respuesta(respuesta)
     return respuesta if respuesta.is_a?(InterpretacionIA)
+    return InterpretacionIA.new(:error) unless respuesta.is_a?(Hash)
 
-    InterpretacionIA.new(respuesta[:intencion], respuesta[:datos] || {})
+    entidades = extraer_entidades(respuesta)
+    InterpretacionIA.new(
+      respuesta[:intencion],
+      nombre: entidades[:nombre],
+      email: entidades[:email],
+      titulo: entidades[:titulo]
+    )
+  end
+
+  def extraer_entidades(respuesta)
+    datos = respuesta[:datos] || {}
+    {
+      nombre: datos[:nombre] || respuesta[:nombre],
+      email: datos[:email] || respuesta[:email],
+      titulo: datos[:titulo] || respuesta[:titulo]
+    }
   end
 
   def interpretar_intencion(texto, email_match, contexto)

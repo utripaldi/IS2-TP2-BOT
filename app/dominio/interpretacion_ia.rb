@@ -1,20 +1,32 @@
 class InterpretacionIA
-  attr_reader :intencion, :datos
+  INTENCIONES_CONOCIDAS = %i[
+    saludo
+    registrarse
+    dar_nombre
+    dar_email
+    pedir_sugerencias
+    pedir_novedades
+    agregar_a_lista
+    ver_lista
+    buscar_contenido
+    ayuda
+    desconocido
+    error
+  ].freeze
 
-  def initialize(intencion, datos = {})
-    @intencion = intencion.to_sym
-    @datos = datos || {}
+  attr_reader :intencion, :nombre, :email, :titulo
+
+  def initialize(intencion, nombre: nil, email: nil, titulo: nil)
+    @intencion = normalizar_intencion(intencion)
+    @nombre = nombre
+    @email = email
+    @titulo = titulo
   end
 
-  def nombre
-    @datos[:nombre]
-  end
+  private
 
-  def email
-    @datos[:email]
-  end
-
-  def titulo
-    @datos[:titulo]
+  def normalizar_intencion(intencion)
+    simbolo = intencion.to_s.strip.downcase.to_sym
+    INTENCIONES_CONOCIDAS.include?(simbolo) ? simbolo : :desconocido
   end
 end

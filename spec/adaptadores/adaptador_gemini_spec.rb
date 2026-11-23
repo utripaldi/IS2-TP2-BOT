@@ -4,10 +4,11 @@ require_relative '../../app/adaptadores/adaptador_gemini'
 
 describe AdaptadorGemini do
   let(:http_client) { instance_double(Faraday::Connection) }
-  let(:json_generado) do
-    { candidates: [{ content: { parts: [{ text: '{"intencion":"dar_nombre","datos":{"nombre":"Pepito"}}' }] } }] }.to_json
+  let(:adaptador) { described_class.new('fake_key', http_client) }
+  let(:response_gemini) do
+    json = { candidates: [{ content: { parts: [{ text: '{"intencion":"dar_nombre","datos":{"nombre":"Pepito"}}' }] } }] }.to_json
+    Struct.new(:status, :body).new(200, json)
   end
-  let(:response_gemini) { Struct.new(:status, :body).new(200, json_generado) }
   let(:json_agregar_lista) do
     { candidates: [{ content: { parts: [{
       text: '{"intencion":"agregar_a_lista","datos":{"titulo":"Inception"}}'
@@ -16,9 +17,10 @@ describe AdaptadorGemini do
 
   it 'parsea respuesta json valida devuelta por la API de Gemini' do
     allow(http_client).to receive(:post).and_return(response_gemini)
-    adaptador = described_class.new('fake_key', http_client)
     contexto = ContextoConversacion.new(estado: :esperando_nombre)
-    expect(adaptador.interpretar('Soy Pepito', contexto).intencion).to eq(:dar_nombre)
+    resultado = adaptador.interpretar('Soy Pepito', contexto)
+    expect(resultado).to have_attributes(intencion: :dar_nombre, nombre: 'Pepito')
+    expect(resultado).not_to respond_to(:datos)
   end
 
   it 'parsea intencion pedir_sugerencias devuelta por la API de Gemini' do
@@ -37,10 +39,22 @@ describe AdaptadorGemini do
 
   it 'parsea la intencion agregar_a_lista con el titulo del contenido' do
     allow(http_client).to receive(:post).and_return(Struct.new(:status, :body).new(200, json_agregar_lista))
-    adaptador = described_class.new('fake_key', http_client)
     resultado = adaptador.interpretar('Quiero agregar Inception a mi lista')
-    expect(resultado.intencion).to eq(:agregar_a_lista)
-    expect(resultado.titulo).to eq('Inception')
+    expect(resultado).to have_attributes(intencion: :agregar_a_lista, titulo: 'Inception')
+    expect(resultado).not_to respond_to(:datos)
+  end
+
+  it 'parsea entidades que vienen directamente en la respuesta' do
+    json = { candidates: [{ content: { parts: [{ text: '{"intencion":"registrarse","nombre":"Ana","email":"ana@netflix.com"}' }] } }] }.to_json
+    allow(http_client).to receive(:post).and_return(Struct.new(:status, :body).new(200, json))
+    resultado = adaptador.interpretar('me llamo Ana, mi mail es ana@netflix.com')
+    expect(resultado).to have_attributes(intencion: :registrarse, nombre: 'Ana', email: 'ana@netflix.com')
+  end
+
+  it 'mapea una intencion desconocida a :desconocido' do
+    json = { candidates: [{ content: { parts: [{ text: '{"intencion":"inventada"}' }] } }] }.to_json
+    allow(http_client).to receive(:post).and_return(Struct.new(:status, :body).new(200, json))
+    expect(adaptador.interpretar('texto').intencion).to eq(:desconocido)
   end
 
   it 'parsea la intencion ver_lista devuelta por la API de Gemini' do

@@ -81,11 +81,15 @@ class AdaptadorGemini < PuertoIA
     return InterpretacionIA.new(:error) if texto.nil?
 
     resultado = parsear_json_ia(texto)
-    return InterpretacionIA.new(:error) if resultado.nil?
+    return InterpretacionIA.new(:error) unless resultado.is_a?(Hash)
 
-    intencion = (resultado[:intencion] || :desconocido).to_sym
-    datos = extraer_datos(resultado)
-    InterpretacionIA.new(intencion, datos)
+    entidades = extraer_entidades(resultado)
+    InterpretacionIA.new(
+      resultado[:intencion],
+      nombre: entidades[:nombre],
+      email: entidades[:email],
+      titulo: entidades[:titulo]
+    )
   end
 
   def extraer_texto(body)
@@ -102,11 +106,12 @@ class AdaptadorGemini < PuertoIA
     nil
   end
 
-  def extraer_datos(resultado)
+  def extraer_entidades(resultado)
     datos = resultado[:datos] || {}
-    datos[:email] ||= resultado[:email]
-    datos[:nombre] ||= resultado[:nombre]
-    datos[:titulo] ||= resultado[:titulo]
-    datos
+    {
+      nombre: datos[:nombre] || resultado[:nombre],
+      email: datos[:email] || resultado[:email],
+      titulo: datos[:titulo] || resultado[:titulo]
+    }
   end
 end
