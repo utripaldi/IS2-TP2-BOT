@@ -6,6 +6,11 @@ class MensajesLista
     serie: '📺',
     miniserie: '🎬'
   }.freeze
+  SECCIONES = {
+    peliculas: '🎥 Películas',
+    series: '📺 Series',
+    miniseries: '🎬 Miniseries'
+  }.freeze
 
   def self.contenido_agregado(titulo, tipo, cantidad)
     "✅ ¡Agregado a tu lista!\n#{SEPARADOR}\n\n" \
@@ -40,9 +45,50 @@ class MensajesLista
     '❌ No pudimos agregar el contenido a tu lista.'
   end
 
+  def self.mostrar(lista)
+    cantidad = cantidad_contenidos(lista)
+    return lista_vacia if cantidad.zero?
+
+    "📋 Mi lista\n#{SEPARADOR}\n\n" \
+      "#{formatear_secciones(lista)}\n\n" \
+      "📂 Tenés #{cantidad} de #{LIMITE_MAXIMO} contenidos guardados."
+  end
+
+  def self.lista_vacia
+    "📋 Mi lista\n#{SEPARADOR}\n\n" \
+      "📭 Todavía no guardaste ningún contenido.\n\n" \
+      '💡 Agregá películas, series o miniseries para armar tu lista.'
+  end
+
+  def self.error_al_obtener
+    '❌ No pudimos obtener tu lista.'
+  end
+
   def self.icono(tipo)
     ICONOS.fetch(tipo.to_s.to_sym, '🎞️')
   end
 
-  private_class_method :icono
+  def self.cantidad_contenidos(lista)
+    SECCIONES.keys.sum { |tipo| (lista[tipo] || []).size }
+  end
+
+  def self.formatear_secciones(lista)
+    secciones = SECCIONES.each_with_object([]) do |(tipo, titulo), resultado|
+      contenidos = lista[tipo] || []
+      resultado << formatear_seccion(titulo, contenidos) unless contenidos.empty?
+    end
+    secciones.join("\n\n")
+  end
+
+  def self.formatear_seccion(titulo, contenidos)
+    lineas = contenidos.map { |contenido| formatear_contenido(contenido) }
+    "#{titulo}\n#{lineas.join("\n")}"
+  end
+
+  def self.formatear_contenido(contenido)
+    "• #{contenido[:titulo]} · #{contenido[:genero]} · #{contenido[:anio]}"
+  end
+
+  private_class_method :icono, :cantidad_contenidos, :formatear_secciones,
+                       :formatear_seccion, :formatear_contenido
 end

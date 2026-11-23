@@ -24,6 +24,24 @@ describe GestorConversacion do
     { ok: true, contenido: { titulo: 'Parasite', tipo: 'pelicula' }, cantidad: cantidad, agregado: agregado }
   end
 
+  def lista_completa
+    {
+      peliculas: [
+        { titulo: 'El Padrino', genero: 'Crimen', anio: 1972 },
+        { titulo: 'Interstellar', genero: 'Ciencia ficción', anio: 2014 },
+        { titulo: 'Parasite', genero: 'Drama', anio: 2019 }
+      ],
+      series: [
+        { titulo: 'Breaking Bad', genero: 'Crimen', anio: 2008 },
+        { titulo: 'The Last of Us', genero: 'Drama', anio: 2023 }
+      ],
+      miniseries: [
+        { titulo: 'Chernobyl', genero: 'Drama', anio: 2019 },
+        { titulo: "The Queen's Gambit", genero: 'Drama', anio: 2020 }
+      ]
+    }
+  end
+
   def configurar_sugerencia_detallada(api, adaptador_ia)
     api.sugerencias_mock = [{ codigo: 'P1', titulo: 'Parasite', genero: 'Drama', anio: 2019,
                               tipo: 'pelicula', director: 'Bong Joon Ho', actores: 'Song Kang-ho',
@@ -164,6 +182,24 @@ describe GestorConversacion do
       api_mock.debe_fallar = true
       respuesta = manager.procesar_mensaje(chat_id, user_name, 'Quiero sumar Inception a mi lista')
       expect(respuesta).to eq(MensajesLista.error_al_agregar)
+    end
+
+    it 'muestra los contenidos de la lista agrupados por tipo' do
+      api_mock.lista_mock = lista_completa
+      respuesta = manager.procesar_mensaje(chat_id, user_name, 'Quiero ver mi lista')
+      expect(respuesta).to include('🎥 Películas', '📺 Series', '🎬 Miniseries')
+      expect(respuesta).to include('• El Padrino · Crimen · 1972', '📂 Tenés 7 de 20 contenidos guardados.')
+    end
+
+    it 'informa cuando la lista no tiene contenidos' do
+      respuesta = manager.procesar_mensaje(chat_id, user_name, 'Quiero ver mi lista')
+      expect(respuesta).to eq(MensajesLista.lista_vacia)
+    end
+
+    it 'informa un error si no se pudo obtener la lista' do
+      api_mock.debe_fallar = true
+      respuesta = manager.procesar_mensaje(chat_id, user_name, 'Quiero ver mi lista')
+      expect(respuesta).to eq(MensajesLista.error_al_obtener)
     end
   end
 

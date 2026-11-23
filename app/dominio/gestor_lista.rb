@@ -15,6 +15,13 @@ class GestorLista
     mensaje_exitoso(resultado)
   end
 
+  def ver(usuario)
+    resultado = @puerto_api.obtener_lista(usuario[:email])
+    return MensajesLista.error_al_obtener unless resultado[:ok]
+
+    MensajesLista.mostrar(resultado[:lista])
+  end
+
   private
 
   def mensaje_exitoso(resultado)

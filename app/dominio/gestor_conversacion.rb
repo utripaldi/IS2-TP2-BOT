@@ -54,6 +54,8 @@ class GestorConversacion
       obtener_novedades
     when :agregar_a_lista
       @gestor_lista.agregar(usuario, interpretacion.titulo)
+    when :ver_lista
+      @gestor_lista.ver(usuario)
     else
       Mensajes.mensaje_default_registrado(usuario[:nombre])
     end
