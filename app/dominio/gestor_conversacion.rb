@@ -7,6 +7,7 @@ require_relative 'registrar_usuario'
 require_relative 'sesion'
 require_relative 'sugeridor'
 require_relative '../mensajes'
+require_relative '../presentadores/presentador_registro'
 
 class GestorConversacion
   def initialize(puerto_ia, puerto_api)
@@ -31,7 +32,8 @@ class GestorConversacion
     if usuario
       @despachador.despachar(interpretacion.intencion, usuario, interpretacion)
     else
-      @registrar_usuario.mensaje_para(sesion, cid, interpretacion, texto)
+      resultado = @registrar_usuario.procesar(sesion, cid, interpretacion, texto)
+      PresentadorRegistro.render(resultado)
     end
   rescue ApiError
     Mensajes.mensaje_error

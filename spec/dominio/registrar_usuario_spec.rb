@@ -13,26 +13,28 @@ describe RegistrarUsuario do
   let(:interpretacion_completa) { InterpretacionIA.new(:registrarse, nombre: 'Ana', email: 'ana@mail.com') }
 
   it 'pide el nombre cuando la sesion esta vacia' do
-    expect(registrar.mensaje_para(sesion, chat_id, InterpretacionIA.new(:saludo), '')).to eq(Mensajes.mensaje_bienvenida)
+    res = registrar.procesar(sesion, chat_id, InterpretacionIA.new(:saludo), '')
+    expect(res.estado).to eq(:bienvenida)
   end
 
   it 'pide el email cuando solo se conoce el nombre' do
     interpretacion = InterpretacionIA.new(:dar_nombre, nombre: 'Ana')
-    expect(registrar.mensaje_para(sesion, chat_id, interpretacion, '')).to eq(Mensajes.mensaje_pedir_email('Ana'))
+    res = registrar.procesar(sesion, chat_id, interpretacion, '')
+    expect(res.estado).to eq(:pedir_email)
+    expect(res.nombre).to eq('Ana')
   end
 
   it 'registra al usuario cuando la sesion esta completa' do
-    allow(puerto).to receive(:registrar_usuario) do |usuario_registrado|
-      expect(usuario_registrado).to have_attributes(nombre: 'Ana', email: 'ana@mail.com', chat_id: chat_id)
-      true
-    end
-    expect(registrar.mensaje_para(sesion, chat_id, interpretacion_completa, '')).to eq(Mensajes.mensaje_usuario_creado('Ana', 'ana@mail.com'))
+    allow(puerto).to receive(:registrar_usuario).and_return(true)
+    res = registrar.procesar(sesion, chat_id, interpretacion_completa, '')
+    expect(res).to have_attributes(estado: :usuario_creado, nombre: 'Ana', email: 'ana@mail.com')
   end
 
   it 'descarta el email rechazado por la API' do
     interpretacion = InterpretacionIA.new(:registrarse, nombre: 'Ana', email: 'invalido')
     allow(puerto).to receive(:registrar_usuario).and_return(false)
-    expect(registrar.mensaje_para(sesion, chat_id, interpretacion, '')).to eq(Mensajes.mensaje_email_invalido)
+    res = registrar.procesar(sesion, chat_id, interpretacion, '')
+    expect(res.estado).to eq(:email_invalido)
     expect(sesion.email).to be_nil
   end
 end

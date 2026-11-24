@@ -6,6 +6,7 @@ require_relative '../../app/dominio/novedades'
 require_relative '../../app/dominio/sugerencias_vacias'
 require_relative '../../app/dominio/sugeridor'
 require_relative '../../app/presentadores/presentador_novedades'
+require_relative '../../app/presentadores/presentador_registro'
 require_relative '../../app/presentadores/presentador_sugerencias'
 
 describe DespachadorIntenciones do
@@ -40,8 +41,9 @@ describe DespachadorIntenciones do
   end
 
   it 'reutiliza el manejador para las intenciones de registro' do
-    allow(Mensajes).to receive(:mensaje_usuario_ya_registrado).with('Ana').and_return('ya registrado')
-    expect(despachador.despachar(:dar_email, usuario, nil)).to eq('ya registrado')
+    expect(despachador.despachar(:dar_email, usuario, nil)).to eq(
+      PresentadorRegistro.usuario_ya_registrado('Ana')
+    )
   end
 
   it 'usa el manejador por defecto para intenciones no registradas' do

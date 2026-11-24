@@ -1,5 +1,6 @@
 require_relative '../mensajes'
 require_relative '../presentadores/presentador_novedades'
+require_relative '../presentadores/presentador_registro'
 require_relative '../presentadores/presentador_sugerencias'
 require_relative 'errores'
 
@@ -33,7 +34,7 @@ class DespachadorIntenciones
   end
 
   def usuario_ya_registrado(usuario, _interpretacion)
-    Mensajes.mensaje_usuario_ya_registrado(usuario.nombre)
+    PresentadorRegistro.usuario_ya_registrado(usuario.nombre)
   end
 
   def despachar_novedades(_usuario, _interpretacion)

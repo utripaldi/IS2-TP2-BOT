@@ -1,15 +1,18 @@
-require_relative '../mensajes'
+require_relative 'resultado_registro'
+require_relative 'usuario'
 
 class RegistrarUsuario
   def initialize(puerto_api)
     @puerto_api = puerto_api
   end
 
-  def mensaje_para(sesion, chat_id, interpretacion, texto)
+  def procesar(sesion, chat_id, interpretacion, texto)
     sesion.completar_nombre(interpretacion.nombre, texto)
     sesion.completar_email(interpretacion.email, texto)
 
-    sesion.datos_completos? ? registrar(sesion, chat_id) : pedir_dato_faltante(sesion)
+    return registrar(sesion, chat_id) if sesion.datos_completos?
+
+    pedir_dato_faltante(sesion)
   end
 
   private
@@ -19,16 +22,16 @@ class RegistrarUsuario
                           chat_id: chat_id, username: sesion.username)
     resultado = @puerto_api.registrar_usuario(usuario)
 
-    return Mensajes.mensaje_usuario_creado(sesion.nombre, sesion.email) if resultado
+    return ResultadoRegistro.new(estado: :usuario_creado, nombre: sesion.nombre, email: sesion.email) if resultado
 
     sesion.descartar_email
-    Mensajes.mensaje_email_invalido
+    ResultadoRegistro.new(estado: :email_invalido)
   end
 
   def pedir_dato_faltante(sesion)
     case sesion.solicitar_dato_faltante
-    when :nombre then Mensajes.mensaje_bienvenida
-    else Mensajes.mensaje_pedir_email(sesion.nombre)
+    when :nombre then ResultadoRegistro.new(estado: :bienvenida)
+    else ResultadoRegistro.new(estado: :pedir_email, nombre: sesion.nombre)
     end
   end
 end
