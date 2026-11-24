@@ -4,6 +4,7 @@ require 'web_mock'
 # require 'vcr_helper'
 
 require "#{File.dirname(__FILE__)}/../app/bot_client"
+require "#{File.dirname(__FILE__)}/../app/presentadores/presentador_calificaciones"
 require "#{File.dirname(__FILE__)}/../app/presentadores/presentador_sugerencias"
 require "#{File.dirname(__FILE__)}/../app/adaptadores/mapeador_sugerencias_api"
 require_relative '../app/dominio/contenido_lista'
@@ -116,7 +117,7 @@ describe 'BotClient' do
   it 'should handle a rating callback with the content code and score' do
     cuando_envio_actualizacion_de_calificacion(token, '🎬✨ ¡Hola, Emilio! Acabás de ver el episodio 2 de Stranger Things. ¿Qué te pareció?', 'calificar:EP2:5')
     entonces_respondo_callback_query(token)
-    then_i_get_text(token, Mensajes.mensaje_calificacion_registrada('Inception', 5))
+    then_i_get_text(token, PresentadorCalificaciones.registrada('Inception', 5))
     BotClient.new(api, ia, token).run_once
   end
 

@@ -1,6 +1,8 @@
 require "#{File.dirname(__FILE__)}/../lib/routing"
 require "#{File.dirname(__FILE__)}/../lib/version"
 require "#{File.dirname(__FILE__)}/mensajes"
+require_relative 'dominio/errores'
+require_relative 'presentadores/presentador_calificaciones'
 
 class Routes
   include Routing
@@ -14,11 +16,16 @@ class Routes
   end
 
   on_callback_data(/\Acalificar:(?<codigo>[^:]+):(?<puntaje>[1-5])\z/) do |bot, message, args|
-    respuesta = Routes.calificador.calificar(
-      message.message.chat.id,
-      args['codigo'],
-      args['puntaje']
-    )
+    respuesta = begin
+      calificacion = Routes.calificador.calificar(
+        message.message.chat.id,
+        args['codigo'],
+        args['puntaje']
+      )
+      PresentadorCalificaciones.registrada(calificacion.descripcion, args['puntaje'])
+    rescue ApiError
+      PresentadorCalificaciones.error
+    end
     bot.api.answer_callback_query(callback_query_id: message.id)
     bot.api.send_message(chat_id: message.message.chat.id, text: respuesta)
     bot.logger.info("Mensaje de respuesta: #{respuesta} ")
