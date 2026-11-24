@@ -42,25 +42,28 @@ class AdaptadorApi < PuertoApi
 
     return true if @procesador_respuestas.registro(response)
 
-    @logger.error 'Error en llamada a API de registro: Error al registrar'
+    @logger.error "Error en llamada a API al registrar: nombre=#{usuario.nombre}, mail=#{usuario.email}, username=#{usuario.username}"
     false
   end
 
-  def registrar_calificacion(datos_calificacion)
+  def registrar_calificacion(calificacion)
     payload = {
-      chat_id: datos_calificacion[:chat_id].to_s,
-      codigo: datos_calificacion[:codigo],
-      puntaje: datos_calificacion[:puntaje]
+      chat_id: calificacion.chat_id.to_s,
+      codigo: calificacion.codigo,
+      puntaje: calificacion.puntaje
     }.to_json
 
     response = ejecutar_request do |client|
       client.post('calificaciones', payload, { 'Content-Type' => 'application/json' })
     end
 
-    @procesador_respuestas.calificacion(response)
+    resultado = @procesador_respuestas.calificacion(response)
+    raise ApiError unless resultado
+
+    resultado
   rescue StandardError => e
     @logger.error "Error en llamada a API de calificación: #{e.message}"
-    { ok: false, error: e.message }
+    raise ApiError
   end
 
   def obtener_sugerencias(email)

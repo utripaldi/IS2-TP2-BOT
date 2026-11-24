@@ -1,6 +1,7 @@
 require 'spec_helper'
 require 'faraday'
 require_relative '../../app/adaptadores/adaptador_api'
+require_relative '../../app/dominio/calificacion'
 require_relative '../../app/dominio/usuario'
 
 describe AdaptadorApi do
@@ -62,18 +63,17 @@ describe AdaptadorApi do
 
   it 'registra una calificacion exitosamente cuando la API responde 201' do
     allow(http_client).to receive(:post).with('calificaciones', anything, anything).and_return(fake_response(201, '{"descripcion":"Inception","puntaje":5}'))
-    datos = { chat_id: '123', codigo: 'P1', puntaje: 5 }
-    resultado = adaptador.registrar_calificacion(datos)
-    expect(resultado[:ok]).to be true
-    expect(resultado[:descripcion]).to eq('Inception')
+    calificacion = Calificacion.new(chat_id: '123', codigo: 'P1', puntaje: 5)
+    resultado = adaptador.registrar_calificacion(calificacion)
+    expect(resultado.descripcion).to eq('Inception')
+    expect(resultado.puntaje).to eq(5)
   end
 
   it 'devuelve error cuando la API rechaza la calificacion con 404' do
     allow(http_client).to receive(:post).with('calificaciones', anything, anything)
                                         .and_return(fake_response(404, '{"error": "No encontrado"}'))
-    datos = { chat_id: '999', codigo: 'P1', puntaje: 5 }
-    resultado = adaptador.registrar_calificacion(datos)
-    expect(resultado[:ok]).to be false
+    calificacion = Calificacion.new(chat_id: '999', codigo: 'P1', puntaje: 5)
+    expect { adaptador.registrar_calificacion(calificacion) }.to raise_error(ApiError)
   end
 
   it 'obtiene sugerencias exitosamente cuando la API responde 200' do

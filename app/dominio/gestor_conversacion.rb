@@ -1,3 +1,4 @@
+require_relative 'calificacion'
 require_relative 'contexto_conversacion'
 require_relative 'errores'
 require_relative 'interpretacion_ia'
@@ -28,14 +29,12 @@ class GestorConversacion
   end
 
   def calificar(chat_id, codigo, puntaje)
-    resultado = @puerto_api.registrar_calificacion(
-      chat_id: chat_id.to_s,
-      codigo: codigo,
-      puntaje: puntaje.to_i
+    calificacion = @puerto_api.registrar_calificacion(
+      Calificacion.new(chat_id: chat_id.to_s, codigo: codigo, puntaje: puntaje.to_i)
     )
-    return Mensajes.mensaje_calificacion_error unless resultado[:ok]
-
-    Mensajes.mensaje_calificacion_registrada(resultado[:descripcion], puntaje)
+    Mensajes.mensaje_calificacion_registrada(calificacion.descripcion, puntaje)
+  rescue ApiError
+    Mensajes.mensaje_calificacion_error
   end
 
   private

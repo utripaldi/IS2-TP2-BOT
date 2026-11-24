@@ -1,4 +1,5 @@
 require 'json'
+require_relative '../dominio/calificacion'
 require_relative '../dominio/usuario'
 
 class ProcesadorRespuestasApi
@@ -29,10 +30,10 @@ class ProcesadorRespuestasApi
   end
 
   def calificacion(response)
-    body = parsear(response&.body)
-    return { ok: true, descripcion: body[:descripcion], puntaje: body[:puntaje] } if response&.status == 201
+    return unless response&.status == 201
 
-    { ok: false, error: body[:error] || 'Error al calificar' }
+    body = parsear(response.body)
+    Calificacion.new(descripcion: body[:descripcion], puntaje: body[:puntaje])
   end
 
   def agregar_a_lista(response)

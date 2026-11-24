@@ -1,4 +1,6 @@
 require_relative '../puertos/puerto_api'
+require_relative '../dominio/calificacion'
+require_relative '../dominio/errores'
 require_relative '../dominio/usuario'
 require_relative './mapeador_sugerencias_api'
 
@@ -47,12 +49,11 @@ class AdaptadorApiMock < PuertoApi
     true
   end
 
-  def registrar_calificacion(datos_calificacion)
-    return { ok: false, error: 'Error simulado' } if @debe_fallar
+  def registrar_calificacion(calificacion)
+    raise ApiError if @debe_fallar
 
-    @calificaciones << datos_calificacion
-    { ok: true, descripcion: @descripcion_calificacion,
-      puntaje: datos_calificacion[:puntaje] }
+    @calificaciones << calificacion
+    Calificacion.new(descripcion: @descripcion_calificacion, puntaje: calificacion.puntaje)
   end
 
   def obtener_sugerencias(_email)

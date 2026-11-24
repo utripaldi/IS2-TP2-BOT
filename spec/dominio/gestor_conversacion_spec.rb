@@ -215,7 +215,7 @@ describe GestorConversacion do
       respuesta = manager.calificar(chat_id, 'P1', 5)
 
       expect(respuesta).to eq(Mensajes.mensaje_calificacion_registrada('Inception', 5))
-      expect(api_mock.calificaciones.last).to include(
+      expect(api_mock.calificaciones.last).to have_attributes(
         chat_id: chat_id, codigo: 'P1', puntaje: 5
       )
     end
