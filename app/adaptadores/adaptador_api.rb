@@ -79,13 +79,13 @@ class AdaptadorApi < PuertoApi
 
   def obtener_novedades
     response = ejecutar_request { |client| client.get('novedades') }
-    return { ok: false, error: 'Error al consultar novedades' } unless response&.status == 200
+    novedades = @procesador_respuestas.novedades(response)
+    raise ApiError if novedades.nil?
 
-    parsed = @procesador_respuestas.parsear(response.body)
-    { ok: true, novedades: parsed.is_a?(Array) ? parsed : [] }
+    novedades
   rescue StandardError => e
     @logger.error "Error en llamada a API de novedades: #{e.message}"
-    { ok: false, error: e.message }
+    raise ApiError
   end
 
   def agregar_a_lista(datos_contenido)

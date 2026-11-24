@@ -78,10 +78,9 @@ class GestorConversacion
   end
 
   def obtener_novedades
-    resultado = @puerto_api.obtener_novedades
-    return Mensajes.mensaje_novedades_error unless resultado[:ok]
-
-    Mensajes.mensaje_novedades(resultado[:novedades])
+    Mensajes.mensaje_novedades(@puerto_api.obtener_novedades)
+  rescue ApiError
+    Mensajes.mensaje_novedades_error
   end
 
   def manejar_usuario_no_registrado(sesion, chat_id, interpretacion, texto)

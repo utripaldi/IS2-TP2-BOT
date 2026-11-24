@@ -47,7 +47,7 @@ class Mensajes
     encabezado = "🔔 🆕 Últimas novedades\n_______________________"
     return "#{encabezado}\nPor el momento no tenemos novedades disponibles." if novedades.nil? || novedades.empty?
 
-    "#{encabezado}\n\n#{novedades.map { |n| "#{icono_tipo(n[:tipo])} #{n[:titulo]} (#{n[:anio]})" }.join("\n\n")}"
+    "#{encabezado}\n\n#{novedades.map { |n| "#{icono_tipo(n.tipo)} #{n.titulo} (#{n.anio})" }.join("\n\n")}"
   end
 
   def self.mensaje_novedades_error

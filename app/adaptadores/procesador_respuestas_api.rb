@@ -1,5 +1,6 @@
 require 'json'
 require_relative '../dominio/calificacion'
+require_relative '../dominio/novedad'
 require_relative '../dominio/usuario'
 
 class ProcesadorRespuestasApi
@@ -34,6 +35,17 @@ class ProcesadorRespuestasApi
 
     body = parsear(response.body)
     Calificacion.new(descripcion: body[:descripcion], puntaje: body[:puntaje])
+  end
+
+  def novedades(response)
+    return unless response&.status == 200
+
+    cuerpo = parsear(response.body)
+    return [] unless cuerpo.is_a?(Array)
+
+    cuerpo.map do |datos|
+      Novedad.new(codigo: datos[:codigo], titulo: datos[:titulo], tipo: datos[:tipo], anio: datos[:anio])
+    end
   end
 
   def agregar_a_lista(response)

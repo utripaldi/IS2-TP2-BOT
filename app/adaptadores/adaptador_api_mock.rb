@@ -1,6 +1,7 @@
 require_relative '../puertos/puerto_api'
 require_relative '../dominio/calificacion'
 require_relative '../dominio/errores'
+require_relative '../dominio/novedad'
 require_relative '../dominio/usuario'
 require_relative './mapeador_sugerencias_api'
 
@@ -25,8 +26,8 @@ class AdaptadorApiMock < PuertoApi
       { codigo: 'P1', titulo: 'Inception', tipo: 'pelicula', likes: 2 }
     ]
     @novedades_mock = [
-      { codigo: 'P2', titulo: 'Titanic', tipo: 'pelicula', anio: 1997 },
-      { codigo: 'MS2', titulo: 'The Queen\'s Gambit', tipo: 'miniserie', anio: 2020 }
+      Novedad.new(codigo: 'P2', titulo: 'Titanic', tipo: 'pelicula', anio: 1997),
+      Novedad.new(codigo: 'MS2', titulo: 'The Queen\'s Gambit', tipo: 'miniserie', anio: 2020)
     ]
   end
 
@@ -63,9 +64,9 @@ class AdaptadorApiMock < PuertoApi
   end
 
   def obtener_novedades
-    return { ok: false, error: 'Error simulado' } if @debe_fallar
+    raise ApiError if @debe_fallar
 
-    { ok: true, novedades: @novedades_mock }
+    @novedades_mock
   end
 
   def agregar_a_lista(datos_contenido)

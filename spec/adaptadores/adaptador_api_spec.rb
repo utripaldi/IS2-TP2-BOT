@@ -2,6 +2,7 @@ require 'spec_helper'
 require 'faraday'
 require_relative '../../app/adaptadores/adaptador_api'
 require_relative '../../app/dominio/calificacion'
+require_relative '../../app/dominio/novedad'
 require_relative '../../app/dominio/usuario'
 
 describe AdaptadorApi do
@@ -105,24 +106,21 @@ describe AdaptadorApi do
 
     resultado = adaptador.obtener_novedades
 
-    expect(resultado[:ok]).to be true
-    expect(resultado[:novedades].first).to include(titulo: 'Titanic', tipo: 'pelicula')
+    expect(resultado.first).to have_attributes(titulo: 'Titanic', tipo: 'pelicula', anio: 1997)
   end
 
   it 'devuelve error al obtener novedades si la API responde con error' do
     allow(http_client).to receive(:get).with('novedades')
                                        .and_return(fake_response(500, '{"error":"Error interno"}'))
 
-    resultado = adaptador.obtener_novedades
-
-    expect(resultado[:ok]).to be false
+    expect { adaptador.obtener_novedades }.to raise_error(ApiError)
   end
 
   it 'devuelve error sin lanzar excepcion si la conexion al pedir novedades falla' do
     allow(http_client).to receive(:get).with('novedades')
                                        .and_raise(Faraday::ConnectionFailed.new('timeout'))
 
-    expect(adaptador.obtener_novedades[:ok]).to be false
+    expect { adaptador.obtener_novedades }.to raise_error(ApiError)
   end
 
   it 'agrega un contenido a la lista cuando la API responde 201' do
