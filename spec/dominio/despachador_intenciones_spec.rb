@@ -1,0 +1,33 @@
+require 'spec_helper'
+require_relative '../../app/dominio/despachador_intenciones'
+require_relative '../../app/dominio/gestor_lista'
+require_relative '../../app/dominio/novedades'
+require_relative '../../app/dominio/sugeridor'
+
+describe DespachadorIntenciones do
+  let(:sugeridor) { instance_double(Sugeridor, para: 'sugerencias') }
+  let(:novedades) { instance_double(Novedades, para: 'novedades') }
+  let(:lista) { instance_double(GestorLista, agregar: 'agregado', ver: 'vista') }
+  let(:usuario) { Struct.new(:nombre).new('Ana') }
+  let(:despachador) do
+    described_class.new(
+      sugeridor: sugeridor,
+      novedades: novedades,
+      lista: lista
+    )
+  end
+
+  it 'despacha segun la intencion recibida' do
+    expect(despachador.despachar(:pedir_novedades, usuario, nil)).to eq('novedades')
+  end
+
+  it 'reutiliza el manejador para las intenciones de registro' do
+    allow(Mensajes).to receive(:mensaje_usuario_ya_registrado).with('Ana').and_return('ya registrado')
+    expect(despachador.despachar(:dar_email, usuario, nil)).to eq('ya registrado')
+  end
+
+  it 'usa el manejador por defecto para intenciones no registradas' do
+    allow(Mensajes).to receive(:mensaje_default_registrado).with('Ana').and_return('por defecto')
+    expect(despachador.despachar(:saludo, usuario, nil)).to eq('por defecto')
+  end
+end

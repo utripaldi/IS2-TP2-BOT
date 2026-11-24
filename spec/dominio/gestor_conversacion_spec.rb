@@ -20,10 +20,6 @@ describe GestorConversacion do
     manager.procesar_mensaje(chat_id, user_name, 'Pepito')
   end
 
-  def configurar_calificacion(descripcion)
-    api_mock.descripcion_calificacion = descripcion
-  end
-
   def resultado_lista(agregado:, cantidad:)
     ResultadoLista.new(
       contenido: ContenidoLista.new(titulo: 'Parasite', tipo: 'pelicula'),
@@ -214,41 +210,6 @@ describe GestorConversacion do
       api_mock.debe_fallar = true
       respuesta = manager.procesar_mensaje(chat_id, user_name, 'Quiero ver mi lista')
       expect(respuesta).to eq(MensajesLista.error_al_obtener)
-    end
-  end
-
-  describe 'calificar' do
-    it 'registra la calificacion del contenido y confirma al usuario' do
-      respuesta = manager.calificar(chat_id, 'P1', 5)
-
-      expect(respuesta).to eq(Mensajes.mensaje_calificacion_registrada('Inception', 5))
-      expect(api_mock.calificaciones.last).to have_attributes(
-        chat_id: chat_id, codigo: 'P1', puntaje: 5
-      )
-    end
-
-    it 'incluye el capitulo en la confirmacion si es una miniserie' do
-      configurar_calificacion('el capítulo 2 de Stranger Things')
-
-      respuesta = manager.calificar(chat_id, 'EP2', 4)
-
-      expect(respuesta).to eq(Mensajes.mensaje_calificacion_registrada('el capítulo 2 de Stranger Things', 4))
-    end
-
-    it 'incluye el capitulo y la temporada en la confirmacion si es una serie' do
-      configurar_calificacion('el capítulo 3 de la temporada 1 de Friends')
-
-      respuesta = manager.calificar(chat_id, 'EP3', 5)
-
-      expect(respuesta).to eq(Mensajes.mensaje_calificacion_registrada('el capítulo 3 de la temporada 1 de Friends', 5))
-    end
-
-    it 'informa un error generico si no se pudo registrar la calificacion' do
-      api_mock.debe_fallar = true
-
-      respuesta = manager.calificar(chat_id, 'P1', 5)
-
-      expect(respuesta).to eq(Mensajes.mensaje_calificacion_error)
     end
   end
 end

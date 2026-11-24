@@ -6,7 +6,7 @@ class Routes
   include Routing
 
   class << self
-    attr_accessor :gestor_conversacion
+    attr_accessor :gestor_conversacion, :calificador
   end
 
   on_message '/start' do |bot, message|
@@ -14,7 +14,7 @@ class Routes
   end
 
   on_callback_data(/\Acalificar:(?<codigo>[^:]+):(?<puntaje>[1-5])\z/) do |bot, message, args|
-    respuesta = Routes.gestor_conversacion.calificar(
+    respuesta = Routes.calificador.calificar(
       message.message.chat.id,
       args['codigo'],
       args['puntaje']
