@@ -18,7 +18,9 @@ class AdaptadorApi < PuertoApi
   end
 
   def buscar_usuario_por_chat_id(chat_id)
-    response = ejecutar_request { |client| client.get('usuarios', { chat_id: chat_id }) }
+    response = ejecutar_request('GET', "usuarios?chat_id=#{chat_id}") do |client|
+      client.get('usuarios', { chat_id: chat_id })
+    end
     raise ApiError unless response&.status == 200
 
     parsed = @procesador_respuestas.parsear(response.body)
@@ -29,17 +31,10 @@ class AdaptadorApi < PuertoApi
   end
 
   def registrar_usuario(usuario)
-    payload = {
-      email: usuario.email,
-      nombre: usuario.nombre,
-      chat_id: usuario.chat_id.to_s,
-      username: usuario.username
-    }.to_json
-
-    response = ejecutar_request do |client|
+    payload = { email: usuario.email, nombre: usuario.nombre, chat_id: usuario.chat_id.to_s, username: usuario.username }.to_json
+    response = ejecutar_request('POST', 'usuarios') do |client|
       client.post('usuarios', payload, { 'Content-Type' => 'application/json' })
     end
-
     return true if @procesador_respuestas.registro(response)
 
     @logger.error "Error en llamada a API al registrar: nombre=#{usuario.nombre}, mail=#{usuario.email}, username=#{usuario.username}"
@@ -47,16 +42,10 @@ class AdaptadorApi < PuertoApi
   end
 
   def registrar_calificacion(calificacion)
-    payload = {
-      chat_id: calificacion.chat_id.to_s,
-      codigo: calificacion.codigo,
-      puntaje: calificacion.puntaje
-    }.to_json
-
-    response = ejecutar_request do |client|
+    payload = { chat_id: calificacion.chat_id.to_s, codigo: calificacion.codigo, puntaje: calificacion.puntaje }.to_json
+    response = ejecutar_request('POST', 'calificaciones') do |client|
       client.post('calificaciones', payload, { 'Content-Type' => 'application/json' })
     end
-
     resultado = @procesador_respuestas.calificacion(response)
     raise ApiError unless resultado
 
@@ -67,7 +56,9 @@ class AdaptadorApi < PuertoApi
   end
 
   def obtener_sugerencias(email)
-    response = ejecutar_request { |client| client.get('sugerencias', { email: email }) }
+    response = ejecutar_request('GET', "sugerencias?email=#{email}") do |client|
+      client.get('sugerencias', { email: email })
+    end
     return nil unless response&.status == 200
 
     parsed = @procesador_respuestas.parsear(response.body)
@@ -78,7 +69,7 @@ class AdaptadorApi < PuertoApi
   end
 
   def obtener_novedades
-    response = ejecutar_request { |client| client.get('novedades') }
+    response = ejecutar_request('GET', 'novedades') { |client| client.get('novedades') }
     novedades = @procesador_respuestas.novedades(response)
     raise ApiError if novedades.nil?
 
@@ -89,15 +80,10 @@ class AdaptadorApi < PuertoApi
   end
 
   def agregar_a_lista(contenido)
-    payload = {
-      email: contenido.email,
-      titulo: contenido.titulo
-    }.to_json
-
-    response = ejecutar_request do |client|
+    payload = { email: contenido.email, titulo: contenido.titulo }.to_json
+    response = ejecutar_request('POST', 'lista') do |client|
       client.post('lista', payload, { 'Content-Type' => 'application/json' })
     end
-
     resultado = @procesador_respuestas.agregar_a_lista(response)
     raise @procesador_respuestas.error_de_lista(response) unless resultado
 
@@ -110,7 +96,9 @@ class AdaptadorApi < PuertoApi
   end
 
   def obtener_lista(email)
-    response = ejecutar_request { |client| client.get('lista', { email: email }) }
+    response = ejecutar_request('GET', "lista?email=#{email}") do |client|
+      client.get('lista', { email: email })
+    end
     lista = @procesador_respuestas.obtener_lista(response)
     raise ApiError if lista.nil?
 
@@ -122,10 +110,13 @@ class AdaptadorApi < PuertoApi
 
   private
 
-  def ejecutar_request
+  def ejecutar_request(metodo = nil, endpoint = nil)
     cid = Thread.current[:cid] || "cid:#{SecureRandom.uuid}"
     @http_client.headers['cid'] = cid
     @http_client.headers['X-Api-Key'] = @api_key if @api_key
-    yield @http_client
+    @logger.info("Consultando API #{metodo} #{endpoint} en #{@base_url}") if metodo
+    response = yield @http_client
+    @logger.info("Respuesta de API #{endpoint} (status #{response&.status}): #{response&.body}") if endpoint
+    response
   end
 end
