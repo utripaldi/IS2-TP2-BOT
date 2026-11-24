@@ -27,7 +27,7 @@ class Mensajes
     'Uh? No te entiendo! Me repetis la pregunta?'
   end
 
-  def self.mensaje_error_ia
+  def self.mensaje_error
     '¡Ups! Hubo un error, por favor volvé a intentarlo más tarde.'
   end
 

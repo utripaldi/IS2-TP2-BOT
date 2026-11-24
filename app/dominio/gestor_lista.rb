@@ -9,14 +9,14 @@ class GestorLista
     titulo = titulo.to_s.strip
     return MensajesLista.titulo_requerido if titulo.empty?
 
-    resultado = @puerto_api.agregar_a_lista(email: usuario[:email], titulo: titulo)
+    resultado = @puerto_api.agregar_a_lista(email: usuario.email, titulo: titulo)
     return mensaje_error(resultado[:tipo_error]) unless resultado[:ok]
 
     mensaje_exitoso(resultado)
   end
 
   def ver(usuario)
-    resultado = @puerto_api.obtener_lista(usuario[:email])
+    resultado = @puerto_api.obtener_lista(usuario.email)
     return MensajesLista.error_al_obtener unless resultado[:ok]
 
     MensajesLista.mostrar(resultado[:lista])

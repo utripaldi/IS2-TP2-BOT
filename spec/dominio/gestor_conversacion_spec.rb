@@ -2,6 +2,7 @@ require 'spec_helper'
 require_relative '../../app/dominio/gestor_conversacion'
 require_relative '../../app/adaptadores/adaptador_ia_mock'
 require_relative '../../app/adaptadores/adaptador_api_mock'
+require_relative '../../app/dominio/usuario'
 require_relative '../../app/presentadores/presentador_sugerencias'
 
 describe GestorConversacion do
@@ -75,14 +76,20 @@ describe GestorConversacion do
   it 'responde con mensaje de error si la IA falla' do
     ia_mock.siguiente_respuesta = InterpretacionIA.new(:error)
     respuesta = manager.procesar_mensaje(chat_id, user_name, 'Hola')
-    expect(respuesta).to eq(Mensajes.mensaje_error_ia)
+    expect(respuesta).to eq(Mensajes.mensaje_error)
+  end
+
+  it 'responde con mensaje de error si la API falla al buscar usuario' do
+    allow(api_mock).to receive(:buscar_usuario_por_chat_id).and_raise(ApiError)
+    respuesta = manager.procesar_mensaje(chat_id, user_name, 'Hola')
+    expect(respuesta).to eq(Mensajes.mensaje_error)
   end
 
   context 'when el usuario ya esta registrado' do
     before(:each) do
       api_mock.registrar_usuario(
-        email: 'pepito@mail.com', nombre: 'Pepito',
-        chat_id: chat_id, username: user_name
+        Usuario.new(email: 'pepito@mail.com', nombre: 'Pepito',
+                    chat_id: chat_id, username: user_name)
       )
     end
 

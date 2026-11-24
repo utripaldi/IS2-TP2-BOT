@@ -1,4 +1,5 @@
 require 'json'
+require_relative '../dominio/usuario'
 
 class ProcesadorRespuestasApi
   def parsear(texto)
@@ -7,11 +8,24 @@ class ProcesadorRespuestasApi
     {}
   end
 
-  def registro(response)
-    body = parsear(response&.body)
-    return { ok: true, usuario: body } if response&.status == 201
+  def usuario(body)
+    datos = body.is_a?(Array) ? body.first : body
+    return nil unless datos.is_a?(Hash)
 
-    { ok: false, error: body[:error] || 'Error al registrar' }
+    Usuario.new(
+      id: datos[:id],
+      nombre: datos[:nombre],
+      email: datos[:email],
+      chat_id: datos[:chat_id],
+      username: datos[:username]
+    )
+  end
+
+  def registro(response)
+    parsear(response&.body)
+    return true if response&.status == 201
+
+    false
   end
 
   def calificacion(response)

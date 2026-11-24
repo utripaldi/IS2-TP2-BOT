@@ -3,6 +3,7 @@ require 'json'
 require 'securerandom'
 require 'semantic_logger'
 require_relative '../puertos/puerto_api'
+require_relative '../dominio/errores'
 require_relative './procesador_respuestas_api'
 require_relative './mapeador_sugerencias_api'
 
@@ -18,31 +19,31 @@ class AdaptadorApi < PuertoApi
 
   def buscar_usuario_por_chat_id(chat_id)
     response = ejecutar_request { |client| client.get('usuarios', { chat_id: chat_id }) }
-    return nil unless response&.status == 200
+    raise ApiError unless response&.status == 200
 
     parsed = @procesador_respuestas.parsear(response.body)
-    parsed.is_a?(Array) ? parsed.first : parsed
+    @procesador_respuestas.usuario(parsed)
   rescue StandardError => e
     @logger.warn "Error al buscar usuario por chat_id #{chat_id}: #{e.message}"
-    nil
+    raise ApiError
   end
 
-  def registrar_usuario(datos_usuario)
+  def registrar_usuario(usuario)
     payload = {
-      email: datos_usuario[:email],
-      nombre: datos_usuario[:nombre],
-      chat_id: datos_usuario[:chat_id].to_s,
-      username: datos_usuario[:username]
+      email: usuario.email,
+      nombre: usuario.nombre,
+      chat_id: usuario.chat_id.to_s,
+      username: usuario.username
     }.to_json
 
     response = ejecutar_request do |client|
       client.post('usuarios', payload, { 'Content-Type' => 'application/json' })
     end
 
-    @procesador_respuestas.registro(response)
-  rescue StandardError => e
-    @logger.error "Error en llamada a API de registro: #{e.message}"
-    { ok: false, error: e.message }
+    return true if @procesador_respuestas.registro(response)
+
+    @logger.error 'Error en llamada a API de registro: Error al registrar'
+    false
   end
 
   def registrar_calificacion(datos_calificacion)

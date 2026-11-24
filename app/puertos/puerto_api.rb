@@ -3,7 +3,7 @@ class PuertoApi
     raise NotImplementedError, 'Los adaptadores de API deben implementar #buscar_usuario_por_chat_id'
   end
 
-  def registrar_usuario(_datos_usuario)
+  def registrar_usuario(_usuario)
     raise NotImplementedError, 'Los adaptadores de API deben implementar #registrar_usuario'
   end
 

@@ -1,4 +1,5 @@
 require_relative '../puertos/puerto_api'
+require_relative '../dominio/usuario'
 require_relative './mapeador_sugerencias_api'
 
 class AdaptadorApiMock < PuertoApi
@@ -31,22 +32,19 @@ class AdaptadorApiMock < PuertoApi
     @usuarios[chat_id.to_s]
   end
 
-  def registrar_usuario(datos_usuario)
-    return { ok: false, error: 'Error simulado' } if @debe_fallar
+  def registrar_usuario(usuario)
+    return false if @debe_fallar
+    return false unless usuario.email =~ EMAIL_REGEX
 
-    chat_id = (datos_usuario[:chat_id] || datos_usuario[:telegram_chat_id]).to_s
-    email = datos_usuario[:email]
-    return { ok: false, error: 'Email inválido' } unless email =~ EMAIL_REGEX
-
-    usuario = {
+    chat_id = usuario.chat_id.to_s
+    @usuarios[chat_id] = Usuario.new(
       id: @usuarios.size + 1,
-      nombre: datos_usuario[:nombre],
-      email: email,
+      nombre: usuario.nombre,
+      email: usuario.email,
       chat_id: chat_id,
-      username: datos_usuario[:username] || datos_usuario[:telegram_username]
-    }
-    @usuarios[chat_id] = usuario
-    { ok: true, usuario: usuario }
+      username: usuario.username
+    )
+    true
   end
 
   def registrar_calificacion(datos_calificacion)

@@ -1,4 +1,5 @@
 require_relative 'contexto_conversacion'
+require_relative 'errores'
 require_relative 'interpretacion_ia'
 require_relative 'gestor_lista'
 require_relative 'registrar_usuario'
@@ -19,9 +20,11 @@ class GestorConversacion
     usuario = @puerto_api.buscar_usuario_por_chat_id(cid)
     sesion = sesion_para(cid, username).marcar_registrado(valor: !usuario.nil?)
     interpretacion = @puerto_ia.interpretar(texto, sesion)
-    return Mensajes.mensaje_error_ia if interpretacion.intencion == :error
+    return Mensajes.mensaje_error if interpretacion.intencion == :error
 
     usuario ? manejar_usuario_registrado(usuario, interpretacion) : manejar_usuario_no_registrado(sesion, cid, interpretacion, texto)
+  rescue ApiError
+    Mensajes.mensaje_error
   end
 
   def calificar(chat_id, codigo, puntaje)
@@ -44,7 +47,7 @@ class GestorConversacion
   def manejar_usuario_registrado(usuario, interpretacion)
     case interpretacion.intencion
     when :registrarse, :dar_nombre, :dar_email
-      Mensajes.mensaje_usuario_ya_registrado(usuario[:nombre])
+      Mensajes.mensaje_usuario_ya_registrado(usuario.nombre)
     when :pedir_sugerencias
       obtener_sugerencias_para(usuario)
     when :pedir_novedades
@@ -54,12 +57,12 @@ class GestorConversacion
     when :ver_lista
       @gestor_lista.ver(usuario)
     else
-      Mensajes.mensaje_default_registrado(usuario[:nombre])
+      Mensajes.mensaje_default_registrado(usuario.nombre)
     end
   end
 
   def obtener_sugerencias_para(usuario)
-    sugerencia = @puerto_api.obtener_sugerencias(usuario[:email])
+    sugerencia = @puerto_api.obtener_sugerencias(usuario.email)
     return Mensajes.mensaje_sugerencias_error if sugerencia.nil?
 
     sugerencia = traducir_sinopsis(sugerencia)

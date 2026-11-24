@@ -15,11 +15,11 @@ class RegistrarUsuario
   private
 
   def registrar(sesion, chat_id)
-    resultado = @puerto_api.registrar_usuario(
-      email: sesion.email, nombre: sesion.nombre,
-      chat_id: chat_id, username: sesion.username
-    )
-    return Mensajes.mensaje_usuario_creado(sesion.nombre, sesion.email) if resultado[:ok]
+    usuario = Usuario.new(email: sesion.email, nombre: sesion.nombre,
+                          chat_id: chat_id, username: sesion.username)
+    resultado = @puerto_api.registrar_usuario(usuario)
+
+    return Mensajes.mensaje_usuario_creado(sesion.nombre, sesion.email) if resultado
 
     sesion.descartar_email
     Mensajes.mensaje_email_invalido

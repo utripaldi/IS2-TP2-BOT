@@ -6,6 +6,7 @@ require 'web_mock'
 require "#{File.dirname(__FILE__)}/../app/bot_client"
 require "#{File.dirname(__FILE__)}/../app/presentadores/presentador_sugerencias"
 require "#{File.dirname(__FILE__)}/../app/adaptadores/mapeador_sugerencias_api"
+require_relative '../app/dominio/usuario'
 
 def when_i_send_text(token, message_text)
   body = { "ok": true, "result": [{ "update_id": 693_981_718,
@@ -66,7 +67,7 @@ def then_i_get_text(token, message_text)
 end
 
 def configurar_sugerencia_detallada(api, adaptador_ia)
-  api.registrar_usuario(email: 'egutter@mail.com', nombre: 'Emilio', chat_id: '141733544')
+  api.registrar_usuario(Usuario.new(email: 'egutter@mail.com', nombre: 'Emilio', chat_id: '141733544'))
   api.sugerencias_mock = [{ codigo: 'P1', titulo: 'Inception', genero: 'Ficción', anio: 2010,
                             director: 'Christopher Nolan', actores: 'Leonardo DiCaprio',
                             sinopsis: 'A thief who steals corporate secrets...' }]
@@ -134,14 +135,14 @@ describe 'BotClient' do
   end
 
   it 'devuelve sugerencias de likes cuando un usuario registrado las solicita' do
-    api.registrar_usuario(email: 'egutter@mail.com', nombre: 'Emilio', chat_id: '141733544')
+    api.registrar_usuario(Usuario.new(email: 'egutter@mail.com', nombre: 'Emilio', chat_id: '141733544'))
     when_i_send_text(token, 'Quiero sugerencias')
     then_i_get_text(token, PresentadorSugerencias.render(MapeadorSugerenciasApi.desde_json(api.sugerencias_mock)))
     BotClient.new(api, ia, token, 'error', nil).run_once
   end
 
   it 'devuelve sugerencias de clima cuando la API retorna pronostico del clima' do
-    api.registrar_usuario(email: 'egutter@mail.com', nombre: 'Emilio', chat_id: '141733544')
+    api.registrar_usuario(Usuario.new(email: 'egutter@mail.com', nombre: 'Emilio', chat_id: '141733544'))
     api.sugerencias_mock = [{ codigo: 'P1', titulo: 'Inception', tipo: 'pelicula', clima: 'lluvia_hoy' }]
     when_i_send_text('fake_token', 'Quiero sugerencias')
     then_i_get_text('fake_token', PresentadorSugerencias.render(MapeadorSugerenciasApi.desde_json(api.sugerencias_mock)))
@@ -157,14 +158,14 @@ describe 'BotClient' do
   end
 
   it 'devuelve novedades cuando un usuario registrado las solicita' do
-    api.registrar_usuario(email: 'egutter@mail.com', nombre: 'Emilio', chat_id: '141733544')
+    api.registrar_usuario(Usuario.new(email: 'egutter@mail.com', nombre: 'Emilio', chat_id: '141733544'))
     when_i_send_text(token, 'Quiero ver novedades')
     then_i_get_text(token, Mensajes.mensaje_novedades(api.novedades_mock))
     BotClient.new(api, ia, token, 'error', nil).run_once
   end
 
   it 'agrega contenido a la lista y envia el mensaje esperado' do
-    api.registrar_usuario(email: 'egutter@mail.com', nombre: 'Emilio', chat_id: '141733544')
+    api.registrar_usuario(Usuario.new(email: 'egutter@mail.com', nombre: 'Emilio', chat_id: '141733544'))
     api.resultado_lista_mock = { ok: true, contenido: { titulo: 'Parasite', tipo: 'pelicula' }, cantidad: 8, agregado: true }
     when_i_send_text(token, 'Quiero agregar Parasite a mi lista')
     then_i_get_text(token, mensaje_agregado_a_lista_esperado)
@@ -172,7 +173,7 @@ describe 'BotClient' do
   end
 
   it 'muestra la lista del usuario y envia el mensaje esperado' do
-    api.registrar_usuario(email: 'egutter@mail.com', nombre: 'Emilio', chat_id: '141733544')
+    api.registrar_usuario(Usuario.new(email: 'egutter@mail.com', nombre: 'Emilio', chat_id: '141733544'))
     api.lista_mock = { peliculas: [{ titulo: 'El Padrino', genero: 'Crimen', anio: 1972 }], series: [], miniseries: [] }
     when_i_send_text(token, 'Quiero ver mi lista')
     then_i_get_text(token, mensaje_lista_esperado)
