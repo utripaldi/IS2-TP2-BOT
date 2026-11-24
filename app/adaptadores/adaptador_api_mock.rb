@@ -44,7 +44,6 @@ class AdaptadorApiMock < PuertoApi
 
     chat_id = usuario.chat_id.to_s
     @usuarios[chat_id] = Usuario.new(
-      id: @usuarios.size + 1,
       nombre: usuario.nombre,
       email: usuario.email,
       chat_id: chat_id,

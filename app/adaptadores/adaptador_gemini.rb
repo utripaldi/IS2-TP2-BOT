@@ -2,7 +2,7 @@ require 'faraday'
 require 'json'
 require_relative '../puertos/puerto_ia'
 require_relative '../dominio/interpretacion_ia'
-require_relative '../dominio/contexto_conversacion'
+require_relative '../dominio/sesion'
 
 class AdaptadorGemini < PuertoIA
   URL_BASE = ENV['GEMINI_URL_BASE']
@@ -13,7 +13,7 @@ class AdaptadorGemini < PuertoIA
     @http_client = http_client || Faraday.new
   end
 
-  def interpretar(mensaje_texto, contexto = ContextoConversacion.new)
+  def interpretar(mensaje_texto, contexto = Sesion.new)
     return InterpretacionIA.new(:error) if @api_key.nil? || @api_key.empty?
 
     prompt = construir_prompt(mensaje_texto, contexto)
@@ -65,7 +65,7 @@ class AdaptadorGemini < PuertoIA
     datos_contexto = {
       estado: contexto.estado,
       nombre: contexto.nombre,
-      registrado: contexto.registrado
+      registrado: contexto.registrado?
     }
     'Sos el asistente conversacional inteligente del bot de Netflix en Telegram. ' \
       'Analiza el mensaje del usuario y su contexto para clasificar su intención y extraer entidades. ' \

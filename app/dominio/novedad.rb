@@ -1,7 +1,7 @@
 class Novedad
   attr_reader :codigo, :titulo, :tipo, :anio
 
-  def initialize(codigo: nil, titulo: nil, tipo: nil, anio: nil)
+  def initialize(codigo:, titulo:, tipo:, anio:)
     @codigo = codigo
     @titulo = titulo
     @tipo = tipo

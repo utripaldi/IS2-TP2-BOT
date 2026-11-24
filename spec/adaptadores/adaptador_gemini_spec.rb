@@ -17,7 +17,7 @@ describe AdaptadorGemini do
 
   it 'parsea respuesta json valida devuelta por la API de Gemini' do
     allow(http_client).to receive(:post).and_return(response_gemini)
-    contexto = ContextoConversacion.new(estado: :esperando_nombre)
+    contexto = Sesion.new.tap(&:solicitar_dato_faltante)
     resultado = adaptador.interpretar('Soy Pepito', contexto)
     expect(resultado).to have_attributes(intencion: :dar_nombre, nombre: 'Pepito')
     expect(resultado).not_to respond_to(:datos)

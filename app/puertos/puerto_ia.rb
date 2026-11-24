@@ -1,8 +1,8 @@
-require_relative '../dominio/contexto_conversacion'
+require_relative '../dominio/sesion'
 require_relative '../dominio/interpretacion_ia'
 
 class PuertoIA
-  def interpretar(_mensaje_texto, _contexto = ContextoConversacion.new)
+  def interpretar(_mensaje_texto, _contexto = Sesion.new)
     raise NotImplementedError, 'Los adaptadores de IA deben implementar #interpretar'
   end
 

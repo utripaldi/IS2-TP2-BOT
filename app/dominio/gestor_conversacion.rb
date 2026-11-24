@@ -1,5 +1,5 @@
 require_relative 'calificacion'
-require_relative 'contexto_conversacion'
+require_relative 'sesion'
 require_relative 'errores'
 require_relative 'interpretacion_ia'
 require_relative 'gestor_lista'
@@ -40,7 +40,7 @@ class GestorConversacion
   private
 
   def sesion_para(chat_id, username)
-    @sesiones[chat_id] ||= ContextoConversacion.new(username: username)
+    @sesiones[chat_id] ||= Sesion.new(username: username)
   end
 
   def manejar_usuario_registrado(usuario, interpretacion)

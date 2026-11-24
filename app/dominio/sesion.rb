@@ -1,39 +1,40 @@
-class ContextoConversacion
+class Sesion
+  INICIO = :inicio
+  ESPERANDO_NOMBRE = :esperando_nombre
+  ESPERANDO_EMAIL = :esperando_email
+  REGISTRADO = :registrado
   REGEX_EMAIL = /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z]{2,}\b/i
 
-  attr_reader :estado, :nombre, :email, :username, :registrado
+  attr_reader :estado, :nombre, :email, :username
 
-  def initialize(estado: :inicio, nombre: nil, email: nil, username: nil, registrado: false)
-    @estado = estado
+  def initialize(nombre: nil, email: nil, username: nil)
     @nombre = nombre
     @email = email
     @username = username
-    @registrado = registrado
+    @estado = INICIO
   end
 
   def registrado?
-    @registrado == true
+    @estado == REGISTRADO
+  end
+
+  def esperando_nombre?
+    @estado == ESPERANDO_NOMBRE
   end
 
   def marcar_registrado(valor: true)
-    @registrado = valor
-    self
-  end
-
-  def esperando_nombre!
-    @estado = :esperando_nombre
-    self
-  end
-
-  def esperando_email!
-    @estado = :esperando_email
+    if valor
+      @estado = REGISTRADO
+    elsif registrado?
+      @estado = INICIO
+    end
     self
   end
 
   def completar_nombre(candidato, texto = nil)
     return self if @nombre
 
-    valor = candidato || (texto if @estado == :esperando_nombre)
+    valor = candidato || (texto if esperando_nombre?)
     valor = valor.to_s.strip
     @nombre = valor unless valor.empty?
     self
@@ -53,6 +54,8 @@ class ContextoConversacion
   end
 
   def solicitar_dato_faltante
+    return nil if registrado? || datos_completos?
+
     if @nombre.nil?
       esperando_nombre!
       :nombre
@@ -64,5 +67,17 @@ class ContextoConversacion
 
   def datos_completos?
     !@nombre.nil? && !@email.nil?
+  end
+
+  private
+
+  def esperando_nombre!
+    @estado = ESPERANDO_NOMBRE
+    self
+  end
+
+  def esperando_email!
+    @estado = ESPERANDO_EMAIL
+    self
   end
 end

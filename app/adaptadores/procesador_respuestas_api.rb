@@ -19,7 +19,6 @@ class ProcesadorRespuestasApi
     return nil unless datos.is_a?(Hash)
 
     Usuario.new(
-      id: datos[:id],
       nombre: datos[:nombre],
       email: datos[:email],
       chat_id: datos[:chat_id],

@@ -14,7 +14,7 @@ class AdaptadorIAMock < PuertoIA
     @traduccion_mock || texto
   end
 
-  def interpretar(mensaje_texto, contexto = ContextoConversacion.new)
+  def interpretar(mensaje_texto, contexto = Sesion.new)
     return normalizar_respuesta(@siguiente_respuesta) if siguiente_respuesta_valida?
 
     texto = mensaje_texto.to_s.strip
@@ -76,7 +76,7 @@ class AdaptadorIAMock < PuertoIA
   def interpretar_otras_intenciones(texto, contexto)
     return InterpretacionIA.new(:pedir_sugerencias) if sugerencias_solicitadas?(texto)
     return InterpretacionIA.new(:pedir_novedades) if novedades_solicitadas?(texto)
-    return InterpretacionIA.new(:dar_nombre, nombre: texto) if contexto.estado == :esperando_nombre
+    return InterpretacionIA.new(:dar_nombre, nombre: texto) if contexto.esperando_nombre?
     return interpretar_busqueda(texto) if texto.downcase.start_with?('buscar ')
     return InterpretacionIA.new(:saludo) if texto.downcase.include?('hola')
 

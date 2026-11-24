@@ -1,8 +1,7 @@
 class Usuario
-  attr_reader :id, :nombre, :email, :chat_id, :username
+  attr_reader :nombre, :email, :chat_id, :username
 
-  def initialize(id: nil, nombre: nil, email: nil, chat_id: nil, username: nil)
-    @id = id
+  def initialize(nombre:, email:, chat_id:, username: nil)
     @nombre = nombre
     @email = email
     @chat_id = chat_id

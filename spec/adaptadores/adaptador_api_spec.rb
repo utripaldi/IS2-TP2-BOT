@@ -28,8 +28,8 @@ describe AdaptadorApi do
 
   it 'devuelve los datos del usuario si existe en la API' do
     allow(http_client).to receive(:get).with('usuarios', { chat_id: '123' })
-                                       .and_return(fake_response(200, '[{"id": 1, "nombre": "Carlos"}]'))
-    expect(adaptador.buscar_usuario_por_chat_id('123')).to have_attributes(id: 1, nombre: 'Carlos')
+                                       .and_return(fake_response(200, '[{"nombre": "Carlos"}]'))
+    expect(adaptador.buscar_usuario_por_chat_id('123')).to have_attributes(nombre: 'Carlos')
   end
 
   it 'lanza ApiError si la API falla al buscar el usuario' do
