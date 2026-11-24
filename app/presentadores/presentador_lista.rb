@@ -1,4 +1,6 @@
-class MensajesLista
+require_relative '../dominio/errores'
+
+class PresentadorLista
   LIMITE_MAXIMO = 20
   SEPARADOR = '_______________________'.freeze
   ICONOS = {
@@ -11,6 +13,34 @@ class MensajesLista
     series: '📺 Series',
     miniseries: '🎬 Miniseries'
   }.freeze
+
+  def self.render(lista)
+    return lista_vacia if lista.vacia?
+
+    "📋 Mi lista\n#{SEPARADOR}\n\n" \
+      "#{formatear_secciones(lista)}\n\n" \
+      "📂 Tenés #{lista.cantidad} de #{LIMITE_MAXIMO} contenidos guardados."
+  end
+
+  def self.mostrar(lista)
+    render(lista)
+  end
+
+  def self.render_agregar(resultado)
+    contenido = resultado.contenido
+    return contenido_duplicado(contenido.titulo, contenido.tipo, resultado.cantidad) unless resultado.agregado
+
+    contenido_agregado(contenido.titulo, contenido.tipo, resultado.cantidad)
+  end
+
+  def self.render_error_agregar(error)
+    case error
+    when TituloRequeridoError then titulo_requerido
+    when ListaLlenaError then lista_llena
+    when ContenidoInexistenteError then contenido_inexistente
+    else error_al_agregar
+    end
+  end
 
   def self.contenido_agregado(titulo, tipo, cantidad)
     "✅ ¡Agregado a tu lista!\n#{SEPARADOR}\n\n" \
@@ -43,14 +73,6 @@ class MensajesLista
 
   def self.error_al_agregar
     '❌ No pudimos agregar el contenido a tu lista.'
-  end
-
-  def self.mostrar(lista)
-    return lista_vacia if lista.vacia?
-
-    "📋 Mi lista\n#{SEPARADOR}\n\n" \
-      "#{formatear_secciones(lista)}\n\n" \
-      "📂 Tenés #{lista.cantidad} de #{LIMITE_MAXIMO} contenidos guardados."
   end
 
   def self.lista_vacia

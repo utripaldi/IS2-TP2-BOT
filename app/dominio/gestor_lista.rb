@@ -1,4 +1,3 @@
-require_relative '../mensajes_lista'
 require_relative 'contenido_lista'
 require_relative 'errores'
 
@@ -9,30 +8,13 @@ class GestorLista
 
   def agregar(usuario, titulo)
     titulo = titulo.to_s.strip
-    return MensajesLista.titulo_requerido if titulo.empty?
+    raise TituloRequeridoError if titulo.empty?
 
     contenido = ContenidoLista.new(email: usuario.email, titulo: titulo)
-    mensaje_exitoso(@puerto_api.agregar_a_lista(contenido))
-  rescue ListaLlenaError
-    MensajesLista.lista_llena
-  rescue ContenidoInexistenteError
-    MensajesLista.contenido_inexistente
-  rescue ApiError
-    MensajesLista.error_al_agregar
+    @puerto_api.agregar_a_lista(contenido)
   end
 
   def ver(usuario)
-    MensajesLista.mostrar(@puerto_api.obtener_lista(usuario.email))
-  rescue ApiError
-    MensajesLista.error_al_obtener
-  end
-
-  private
-
-  def mensaje_exitoso(resultado)
-    contenido = resultado.contenido
-    return MensajesLista.contenido_duplicado(contenido.titulo, contenido.tipo, resultado.cantidad) unless resultado.agregado
-
-    MensajesLista.contenido_agregado(contenido.titulo, contenido.tipo, resultado.cantidad)
+    @puerto_api.obtener_lista(usuario.email)
   end
 end

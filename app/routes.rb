@@ -1,8 +1,8 @@
 require "#{File.dirname(__FILE__)}/../lib/routing"
 require "#{File.dirname(__FILE__)}/../lib/version"
-require "#{File.dirname(__FILE__)}/mensajes"
 require_relative 'dominio/errores'
 require_relative 'presentadores/presentador_calificaciones'
+require_relative 'presentadores/presentador_conversacion'
 
 class Routes
   include Routing
@@ -40,7 +40,7 @@ class Routes
   default do |bot, message|
     texto = message.text.to_s
     respuesta = if texto.start_with?('/')
-                  Mensajes.mensaje_comando_desconocido
+                  PresentadorConversacion.comando_desconocido
                 else
                   Routes.gestor_conversacion.procesar_mensaje(
                     message.chat.id,

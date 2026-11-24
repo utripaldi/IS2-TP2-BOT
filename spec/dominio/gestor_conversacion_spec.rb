@@ -6,6 +6,9 @@ require_relative '../../app/dominio/contenido_lista'
 require_relative '../../app/dominio/lista_contenidos'
 require_relative '../../app/dominio/resultado_lista'
 require_relative '../../app/dominio/usuario'
+require_relative '../../app/presentadores/presentador_conversacion'
+require_relative '../../app/presentadores/presentador_lista'
+require_relative '../../app/presentadores/presentador_novedades'
 require_relative '../../app/presentadores/presentador_sugerencias'
 
 describe GestorConversacion do
@@ -79,13 +82,13 @@ describe GestorConversacion do
   it 'responde con mensaje de error si la IA falla' do
     ia_mock.siguiente_respuesta = InterpretacionIA.new(:error)
     respuesta = manager.procesar_mensaje(chat_id, user_name, 'Hola')
-    expect(respuesta).to eq(Mensajes.mensaje_error)
+    expect(respuesta).to eq(PresentadorConversacion.error)
   end
 
   it 'responde con mensaje de error si la API falla al buscar usuario' do
     allow(api_mock).to receive(:buscar_usuario_por_chat_id).and_raise(ApiError)
     respuesta = manager.procesar_mensaje(chat_id, user_name, 'Hola')
-    expect(respuesta).to eq(Mensajes.mensaje_error)
+    expect(respuesta).to eq(PresentadorConversacion.error)
   end
 
   context 'when el usuario ya esta registrado' do
@@ -137,7 +140,7 @@ describe GestorConversacion do
     it 'informa error si falla la llamada a sugerencias de la API' do
       api_mock.debe_fallar = true
       respuesta = manager.procesar_mensaje(chat_id, user_name, 'Quiero sugerencias')
-      expect(respuesta).to eq(Mensajes.mensaje_sugerencias_error)
+      expect(respuesta).to eq(PresentadorSugerencias.error)
     end
 
     it 'devuelve novedades cuando el usuario registrado las solicita' do
@@ -155,43 +158,43 @@ describe GestorConversacion do
     it 'informa un error si falla la llamada de novedades a la API' do
       api_mock.debe_fallar = true
       respuesta = manager.procesar_mensaje(chat_id, user_name, 'Quiero ver novedades')
-      expect(respuesta).to eq(Mensajes.mensaje_novedades_error)
+      expect(respuesta).to eq(PresentadorNovedades.error)
     end
 
     it 'agrega un contenido a la lista del usuario registrado' do
       respuesta = manager.procesar_mensaje(chat_id, user_name, 'Quiero agregar Inception a mi lista')
-      expect(respuesta).to eq(MensajesLista.contenido_agregado('Inception', 'pelicula', 1))
+      expect(respuesta).to eq(PresentadorLista.contenido_agregado('Inception', 'pelicula', 1))
       expect(api_mock.agregados_a_lista.last).to have_attributes(email: 'pepito@mail.com', titulo: 'Inception')
     end
 
     it 'informa cuando el contenido ya estaba en la lista' do
       api_mock.resultado_lista_mock = resultado_lista(agregado: false, cantidad: 8)
       respuesta = manager.procesar_mensaje(chat_id, user_name, 'Quiero agregar Parasite a mi lista')
-      expect(respuesta).to eq(MensajesLista.contenido_duplicado('Parasite', 'pelicula', 8))
+      expect(respuesta).to eq(PresentadorLista.contenido_duplicado('Parasite', 'pelicula', 8))
     end
 
     it 'informa cuando la lista esta llena' do
       allow(api_mock).to receive(:agregar_a_lista).and_raise(ListaLlenaError)
       respuesta = manager.procesar_mensaje(chat_id, user_name, 'Quiero agregar Parasite a mi lista')
-      expect(respuesta).to eq(MensajesLista.lista_llena)
+      expect(respuesta).to eq(PresentadorLista.lista_llena)
     end
 
     it 'informa cuando el contenido no existe' do
       allow(api_mock).to receive(:agregar_a_lista).and_raise(ContenidoInexistenteError)
       respuesta = manager.procesar_mensaje(chat_id, user_name, 'Quiero agregar Desconocida a mi lista')
-      expect(respuesta).to eq(MensajesLista.contenido_inexistente)
+      expect(respuesta).to eq(PresentadorLista.contenido_inexistente)
     end
 
     it 'solicita el titulo en el mismo mensaje cuando no fue indicado' do
       respuesta = manager.procesar_mensaje(chat_id, user_name, 'Quiero agregar a mi lista')
-      expect(respuesta).to eq(MensajesLista.titulo_requerido)
+      expect(respuesta).to eq(PresentadorLista.titulo_requerido)
       expect(api_mock.agregados_a_lista).to be_empty
     end
 
     it 'informa un error si no se pudo agregar el contenido a la lista' do
       api_mock.debe_fallar = true
       respuesta = manager.procesar_mensaje(chat_id, user_name, 'Quiero sumar Inception a mi lista')
-      expect(respuesta).to eq(MensajesLista.error_al_agregar)
+      expect(respuesta).to eq(PresentadorLista.error_al_agregar)
     end
 
     it 'muestra los contenidos de la lista agrupados por tipo' do
@@ -203,13 +206,13 @@ describe GestorConversacion do
 
     it 'informa cuando la lista no tiene contenidos' do
       respuesta = manager.procesar_mensaje(chat_id, user_name, 'Quiero ver mi lista')
-      expect(respuesta).to eq(MensajesLista.lista_vacia)
+      expect(respuesta).to eq(PresentadorLista.lista_vacia)
     end
 
     it 'informa un error si no se pudo obtener la lista' do
       api_mock.debe_fallar = true
       respuesta = manager.procesar_mensaje(chat_id, user_name, 'Quiero ver mi lista')
-      expect(respuesta).to eq(MensajesLista.error_al_obtener)
+      expect(respuesta).to eq(PresentadorLista.error_al_obtener)
     end
   end
 end

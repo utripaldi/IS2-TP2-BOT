@@ -6,7 +6,7 @@ require_relative 'novedades'
 require_relative 'registrar_usuario'
 require_relative 'sesion'
 require_relative 'sugeridor'
-require_relative '../mensajes'
+require_relative '../presentadores/presentador_conversacion'
 require_relative '../presentadores/presentador_registro'
 
 class GestorConversacion
@@ -27,7 +27,7 @@ class GestorConversacion
     usuario = @puerto_api.buscar_usuario_por_chat_id(cid)
     sesion = sesion_para(cid, username).marcar_registrado(valor: !usuario.nil?)
     interpretacion = @puerto_ia.interpretar(texto, sesion)
-    return Mensajes.mensaje_error if interpretacion.intencion == :error
+    return PresentadorConversacion.error if interpretacion.intencion == :error
 
     if usuario
       @despachador.despachar(interpretacion.intencion, usuario, interpretacion)
@@ -36,7 +36,7 @@ class GestorConversacion
       PresentadorRegistro.render(resultado)
     end
   rescue ApiError
-    Mensajes.mensaje_error
+    PresentadorConversacion.error
   end
 
   private

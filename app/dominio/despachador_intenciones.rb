@@ -1,4 +1,5 @@
-require_relative '../mensajes'
+require_relative '../presentadores/presentador_conversacion'
+require_relative '../presentadores/presentador_lista'
 require_relative '../presentadores/presentador_novedades'
 require_relative '../presentadores/presentador_registro'
 require_relative '../presentadores/presentador_sugerencias'
@@ -14,7 +15,7 @@ class DespachadorIntenciones
 
   def despachar(intencion, usuario, interpretacion)
     manejador = @handlers[intencion]
-    return Mensajes.mensaje_default_registrado(usuario.nombre) unless manejador
+    return PresentadorConversacion.saludo_registrado(usuario.nombre) unless manejador
 
     manejador.call(usuario, interpretacion)
   end
@@ -28,8 +29,8 @@ class DespachadorIntenciones
       dar_email: method(:usuario_ya_registrado),
       pedir_sugerencias: method(:despachar_sugerencias),
       pedir_novedades: method(:despachar_novedades),
-      agregar_a_lista: ->(usuario, interpretacion) { @lista.agregar(usuario, interpretacion.titulo) },
-      ver_lista: ->(usuario, _interpretacion) { @lista.ver(usuario) }
+      agregar_a_lista: method(:despachar_agregar_a_lista),
+      ver_lista: method(:despachar_ver_lista)
     }
   end
 
@@ -48,5 +49,18 @@ class DespachadorIntenciones
     return PresentadorSugerencias.error if sugerencia.nil?
 
     PresentadorSugerencias.render(sugerencia)
+  end
+
+  def despachar_agregar_a_lista(usuario, interpretacion)
+    resultado = @lista.agregar(usuario, interpretacion.titulo)
+    PresentadorLista.render_agregar(resultado)
+  rescue TituloRequeridoError, ListaLlenaError, ContenidoInexistenteError, ApiError => e
+    PresentadorLista.render_error_agregar(e)
+  end
+
+  def despachar_ver_lista(usuario, _interpretacion)
+    PresentadorLista.render(@lista.ver(usuario))
+  rescue ApiError
+    PresentadorLista.error_al_obtener
   end
 end
