@@ -7,6 +7,7 @@ require "#{File.dirname(__FILE__)}/../app/bot_client"
 require "#{File.dirname(__FILE__)}/../app/presentadores/presentador_sugerencias"
 require "#{File.dirname(__FILE__)}/../app/adaptadores/mapeador_sugerencias_api"
 require_relative '../app/dominio/contenido_lista'
+require_relative '../app/dominio/lista_contenidos'
 require_relative '../app/dominio/resultado_lista'
 require_relative '../app/dominio/usuario'
 
@@ -176,7 +177,7 @@ describe 'BotClient' do
 
   it 'muestra la lista del usuario y envia el mensaje esperado' do
     api.registrar_usuario(Usuario.new(email: 'egutter@mail.com', nombre: 'Emilio', chat_id: '141733544'))
-    api.lista_mock = { peliculas: [{ titulo: 'El Padrino', genero: 'Crimen', anio: 1972 }], series: [], miniseries: [] }
+    api.lista_mock = ListaContenidos.new(peliculas: [ContenidoLista.new(titulo: 'El Padrino', genero: 'Crimen', anio: 1972)])
     when_i_send_text(token, 'Quiero ver mi lista')
     then_i_get_text(token, mensaje_lista_esperado)
     BotClient.new(api, ia, token, 'error', nil).run_once

@@ -111,10 +111,13 @@ class AdaptadorApi < PuertoApi
 
   def obtener_lista(email)
     response = ejecutar_request { |client| client.get('lista', { email: email }) }
-    @procesador_respuestas.obtener_lista(response)
+    lista = @procesador_respuestas.obtener_lista(response)
+    raise ApiError if lista.nil?
+
+    lista
   rescue StandardError => e
     @logger.error "Error en llamada a API para obtener la lista: #{e.message}"
-    { ok: false, error: e.message }
+    raise ApiError
   end
 
   private

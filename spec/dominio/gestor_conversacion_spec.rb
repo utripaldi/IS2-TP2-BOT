@@ -3,6 +3,7 @@ require_relative '../../app/dominio/gestor_conversacion'
 require_relative '../../app/adaptadores/adaptador_ia_mock'
 require_relative '../../app/adaptadores/adaptador_api_mock'
 require_relative '../../app/dominio/contenido_lista'
+require_relative '../../app/dominio/lista_contenidos'
 require_relative '../../app/dominio/resultado_lista'
 require_relative '../../app/dominio/usuario'
 require_relative '../../app/presentadores/presentador_sugerencias'
@@ -32,21 +33,21 @@ describe GestorConversacion do
   end
 
   def lista_completa
-    {
+    ListaContenidos.new(
       peliculas: [
-        { titulo: 'El Padrino', genero: 'Crimen', anio: 1972 },
-        { titulo: 'Interstellar', genero: 'Ciencia ficción', anio: 2014 },
-        { titulo: 'Parasite', genero: 'Drama', anio: 2019 }
+        ContenidoLista.new(titulo: 'El Padrino', genero: 'Crimen', anio: 1972),
+        ContenidoLista.new(titulo: 'Interstellar', genero: 'Ciencia ficción', anio: 2014),
+        ContenidoLista.new(titulo: 'Parasite', genero: 'Drama', anio: 2019)
       ],
       series: [
-        { titulo: 'Breaking Bad', genero: 'Crimen', anio: 2008 },
-        { titulo: 'The Last of Us', genero: 'Drama', anio: 2023 }
+        ContenidoLista.new(titulo: 'Breaking Bad', genero: 'Crimen', anio: 2008),
+        ContenidoLista.new(titulo: 'The Last of Us', genero: 'Drama', anio: 2023)
       ],
       miniseries: [
-        { titulo: 'Chernobyl', genero: 'Drama', anio: 2019 },
-        { titulo: "The Queen's Gambit", genero: 'Drama', anio: 2020 }
+        ContenidoLista.new(titulo: 'Chernobyl', genero: 'Drama', anio: 2019),
+        ContenidoLista.new(titulo: "The Queen's Gambit", genero: 'Drama', anio: 2020)
       ]
-    }
+    )
   end
 
   def configurar_sugerencia_detallada(api, adaptador_ia)

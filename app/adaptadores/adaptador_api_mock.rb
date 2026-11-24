@@ -2,6 +2,7 @@ require_relative '../puertos/puerto_api'
 require_relative '../dominio/calificacion'
 require_relative '../dominio/contenido_lista'
 require_relative '../dominio/errores'
+require_relative '../dominio/lista_contenidos'
 require_relative '../dominio/novedad'
 require_relative '../dominio/resultado_lista'
 require_relative '../dominio/usuario'
@@ -21,7 +22,7 @@ class AdaptadorApiMock < PuertoApi
     @agregados_a_lista = []
     @debe_fallar = false
     @resultado_lista_mock = nil
-    @lista_mock = { peliculas: [], series: [], miniseries: [] }
+    @lista_mock = ListaContenidos.new
     @descripcion_calificacion = 'Inception'
     @sugerencias_mock = [
       { codigo: 'MS1', titulo: 'Chernobyl', tipo: 'miniserie', likes: 1250 },
@@ -85,8 +86,8 @@ class AdaptadorApiMock < PuertoApi
   end
 
   def obtener_lista(_email)
-    return { ok: false, error: 'Error simulado' } if @debe_fallar
+    raise ApiError if @debe_fallar
 
-    { ok: true, lista: @lista_mock }
+    @lista_mock
   end
 end

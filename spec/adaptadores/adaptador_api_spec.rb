@@ -3,6 +3,7 @@ require 'faraday'
 require_relative '../../app/adaptadores/adaptador_api'
 require_relative '../../app/dominio/calificacion'
 require_relative '../../app/dominio/contenido_lista'
+require_relative '../../app/dominio/lista_contenidos'
 require_relative '../../app/dominio/novedad'
 require_relative '../../app/dominio/resultado_lista'
 require_relative '../../app/dominio/usuario'
@@ -129,7 +130,7 @@ describe AdaptadorApi do
     allow(http_client).to receive(:post).with('lista', payload_lista, anything).and_return(fake_response(201, '{"codigo":"P1","titulo":"Inception","tipo":"pelicula","cantidad":1,"agregado":true}'))
     resultado = adaptador.agregar_a_lista(contenido_lista)
     expect(resultado).to have_attributes(cantidad: 1, agregado: true)
-    expect(resultado.contenido).to have_attributes(codigo: 'P1', titulo: 'Inception', tipo: 'pelicula')
+    expect(resultado.contenido).to have_attributes(titulo: 'Inception', tipo: 'pelicula')
   end
 
   it 'lanza el error de limite de la API al agregar a la lista' do
@@ -150,19 +151,18 @@ describe AdaptadorApi do
   it 'obtiene la lista del usuario cuando la API responde 200' do
     allow(http_client).to receive(:get).with('lista', { email: 'juan@test.com' }).and_return(fake_response(200, lista_api.to_json))
     resultado = adaptador.obtener_lista('juan@test.com')
-    expect(resultado[:ok]).to be true
-    expect(resultado[:lista]).to eq(lista_api)
+    expect(resultado).to be_a(ListaContenidos)
+    expect(resultado.peliculas.first).to have_attributes(titulo: 'Avatar', genero: 'Ciencia Ficcion', anio: 2009)
+    expect(resultado.series).to be_empty
   end
 
-  it 'devuelve el error de la API al obtener la lista' do
+  it 'lanza error de la API al obtener la lista' do
     allow(http_client).to receive(:get).and_return(fake_response(404, '{"error":"Usuario inexistente","codigo_error":"usuario_inexistente"}'))
-    resultado = adaptador.obtener_lista('inexistente@test.com')
-    expect(resultado[:ok]).to be false
-    expect(resultado[:tipo_error]).to eq(:usuario_inexistente)
+    expect { adaptador.obtener_lista('inexistente@test.com') }.to raise_error(ApiError)
   end
 
-  it 'devuelve error si falla la conexion al obtener la lista' do
+  it 'lanza error si falla la conexion al obtener la lista' do
     allow(http_client).to receive(:get).and_raise(Faraday::ConnectionFailed.new('timeout'))
-    expect(adaptador.obtener_lista('juan@test.com')[:ok]).to be false
+    expect { adaptador.obtener_lista('juan@test.com') }.to raise_error(ApiError)
   end
 end

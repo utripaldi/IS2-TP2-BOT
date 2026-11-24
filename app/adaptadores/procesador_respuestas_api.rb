@@ -2,6 +2,7 @@ require 'json'
 require_relative '../dominio/calificacion'
 require_relative '../dominio/contenido_lista'
 require_relative '../dominio/errores'
+require_relative '../dominio/lista_contenidos'
 require_relative '../dominio/novedad'
 require_relative '../dominio/resultado_lista'
 require_relative '../dominio/usuario'
@@ -55,7 +56,7 @@ class ProcesadorRespuestasApi
     return unless response&.status == 201
 
     body = parsear(response.body)
-    contenido = ContenidoLista.new(codigo: body[:codigo], titulo: body[:titulo], tipo: body[:tipo])
+    contenido = ContenidoLista.new(titulo: body[:titulo], tipo: body[:tipo])
     ResultadoLista.new(contenido: contenido, cantidad: body[:cantidad], agregado: body[:agregado])
   end
 
@@ -69,13 +70,21 @@ class ProcesadorRespuestasApi
   end
 
   def obtener_lista(response)
-    body = parsear(response&.body)
-    return { ok: true, lista: body } if response&.status == 200
+    return unless response&.status == 200
 
-    {
-      ok: false,
-      error: body[:error] || 'Error al obtener la lista',
-      tipo_error: body[:codigo_error]&.to_sym
-    }
+    body = parsear(response.body)
+    ListaContenidos.new(
+      peliculas: contenidos(body[:peliculas]),
+      series: contenidos(body[:series]),
+      miniseries: contenidos(body[:miniseries])
+    )
+  end
+
+  private
+
+  def contenidos(datos)
+    Array(datos).map do |contenido|
+      ContenidoLista.new(titulo: contenido[:titulo], genero: contenido[:genero], anio: contenido[:anio])
+    end
   end
 end

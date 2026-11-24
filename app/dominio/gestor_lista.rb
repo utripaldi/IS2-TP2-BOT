@@ -22,10 +22,9 @@ class GestorLista
   end
 
   def ver(usuario)
-    resultado = @puerto_api.obtener_lista(usuario.email)
-    return MensajesLista.error_al_obtener unless resultado[:ok]
-
-    MensajesLista.mostrar(resultado[:lista])
+    MensajesLista.mostrar(@puerto_api.obtener_lista(usuario.email))
+  rescue ApiError
+    MensajesLista.error_al_obtener
   end
 
   private

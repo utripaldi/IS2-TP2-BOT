@@ -46,12 +46,11 @@ class MensajesLista
   end
 
   def self.mostrar(lista)
-    cantidad = cantidad_contenidos(lista)
-    return lista_vacia if cantidad.zero?
+    return lista_vacia if lista.vacia?
 
     "📋 Mi lista\n#{SEPARADOR}\n\n" \
       "#{formatear_secciones(lista)}\n\n" \
-      "📂 Tenés #{cantidad} de #{LIMITE_MAXIMO} contenidos guardados."
+      "📂 Tenés #{lista.cantidad} de #{LIMITE_MAXIMO} contenidos guardados."
   end
 
   def self.lista_vacia
@@ -68,16 +67,16 @@ class MensajesLista
     ICONOS.fetch(tipo.to_s.to_sym, '🎞️')
   end
 
-  def self.cantidad_contenidos(lista)
-    SECCIONES.keys.sum { |tipo| (lista[tipo] || []).size }
+  def self.formatear_secciones(lista)
+    [
+      seccion(SECCIONES[:peliculas], lista.peliculas),
+      seccion(SECCIONES[:series], lista.series),
+      seccion(SECCIONES[:miniseries], lista.miniseries)
+    ].compact.join("\n\n")
   end
 
-  def self.formatear_secciones(lista)
-    secciones = SECCIONES.each_with_object([]) do |(tipo, titulo), resultado|
-      contenidos = lista[tipo] || []
-      resultado << formatear_seccion(titulo, contenidos) unless contenidos.empty?
-    end
-    secciones.join("\n\n")
+  def self.seccion(titulo, contenidos)
+    formatear_seccion(titulo, contenidos) unless contenidos.empty?
   end
 
   def self.formatear_seccion(titulo, contenidos)
@@ -86,9 +85,8 @@ class MensajesLista
   end
 
   def self.formatear_contenido(contenido)
-    "• #{contenido[:titulo]} · #{contenido[:genero]} · #{contenido[:anio]}"
+    "• #{contenido.titulo} · #{contenido.genero} · #{contenido.anio}"
   end
 
-  private_class_method :icono, :cantidad_contenidos, :formatear_secciones,
-                       :formatear_seccion, :formatear_contenido
+  private_class_method :icono, :formatear_secciones, :seccion, :formatear_seccion, :formatear_contenido
 end
