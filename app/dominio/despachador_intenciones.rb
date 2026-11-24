@@ -1,8 +1,13 @@
 require_relative '../mensajes'
+require_relative '../presentadores/presentador_novedades'
+require_relative 'errores'
 
 class DespachadorIntenciones
   def initialize(sugeridor:, novedades:, lista:)
-    @handlers = handlers(sugeridor, novedades, lista)
+    @sugeridor = sugeridor
+    @novedades = novedades
+    @lista = lista
+    @handlers = handlers
   end
 
   def despachar(intencion, usuario, interpretacion)
@@ -14,19 +19,25 @@ class DespachadorIntenciones
 
   private
 
-  def handlers(sugeridor, novedades, lista)
+  def handlers
     {
       registrarse: method(:usuario_ya_registrado),
       dar_nombre: method(:usuario_ya_registrado),
       dar_email: method(:usuario_ya_registrado),
-      pedir_sugerencias: ->(usuario, _interpretacion) { sugeridor.para(usuario) },
-      pedir_novedades: ->(_usuario, _interpretacion) { novedades.para },
-      agregar_a_lista: ->(usuario, interpretacion) { lista.agregar(usuario, interpretacion.titulo) },
-      ver_lista: ->(usuario, _interpretacion) { lista.ver(usuario) }
+      pedir_sugerencias: ->(usuario, _interpretacion) { @sugeridor.para(usuario) },
+      pedir_novedades: method(:despachar_novedades),
+      agregar_a_lista: ->(usuario, interpretacion) { @lista.agregar(usuario, interpretacion.titulo) },
+      ver_lista: ->(usuario, _interpretacion) { @lista.ver(usuario) }
     }
   end
 
   def usuario_ya_registrado(usuario, _interpretacion)
     Mensajes.mensaje_usuario_ya_registrado(usuario.nombre)
+  end
+
+  def despachar_novedades(_usuario, _interpretacion)
+    PresentadorNovedades.render(@novedades.para)
+  rescue ApiError
+    PresentadorNovedades.error
   end
 end

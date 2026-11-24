@@ -5,6 +5,7 @@ require 'web_mock'
 
 require "#{File.dirname(__FILE__)}/../app/bot_client"
 require "#{File.dirname(__FILE__)}/../app/presentadores/presentador_calificaciones"
+require "#{File.dirname(__FILE__)}/../app/presentadores/presentador_novedades"
 require "#{File.dirname(__FILE__)}/../app/presentadores/presentador_sugerencias"
 require "#{File.dirname(__FILE__)}/../app/adaptadores/mapeador_sugerencias_api"
 require_relative '../app/dominio/contenido_lista'
@@ -164,7 +165,7 @@ describe 'BotClient' do
   it 'devuelve novedades cuando un usuario registrado las solicita' do
     api.registrar_usuario(Usuario.new(email: 'egutter@mail.com', nombre: 'Emilio', chat_id: '141733544'))
     when_i_send_text(token, 'Quiero ver novedades')
-    then_i_get_text(token, Mensajes.mensaje_novedades(api.novedades_mock))
+    then_i_get_text(token, PresentadorNovedades.render(api.novedades_mock))
     BotClient.new(api, ia, token, 'error', nil).run_once
   end
 

@@ -1,12 +1,14 @@
 require 'spec_helper'
 require_relative '../../app/dominio/despachador_intenciones'
 require_relative '../../app/dominio/gestor_lista'
+require_relative '../../app/dominio/novedad'
 require_relative '../../app/dominio/novedades'
 require_relative '../../app/dominio/sugeridor'
+require_relative '../../app/presentadores/presentador_novedades'
 
 describe DespachadorIntenciones do
   let(:sugeridor) { instance_double(Sugeridor, para: 'sugerencias') }
-  let(:novedades) { instance_double(Novedades, para: 'novedades') }
+  let(:novedades) { instance_double(Novedades, para: [novedad]) }
   let(:lista) { instance_double(GestorLista, agregar: 'agregado', ver: 'vista') }
   let(:usuario) { Struct.new(:nombre).new('Ana') }
   let(:despachador) do
@@ -17,8 +19,14 @@ describe DespachadorIntenciones do
     )
   end
 
-  it 'despacha segun la intencion recibida' do
-    expect(despachador.despachar(:pedir_novedades, usuario, nil)).to eq('novedades')
+  def novedad
+    Novedad.new(codigo: 'P1', titulo: 'Titanic', tipo: 'pelicula', anio: 1997)
+  end
+
+  it 'despacha novedades renderizando con PresentadorNovedades' do
+    expect(despachador.despachar(:pedir_novedades, usuario, nil)).to eq(
+      PresentadorNovedades.render([novedad])
+    )
   end
 
   it 'reutiliza el manejador para las intenciones de registro' do
