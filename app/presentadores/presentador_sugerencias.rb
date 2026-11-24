@@ -21,4 +21,8 @@ class PresentadorSugerencias
       MENSAJE_SIN_SUGERENCIAS
     end
   end
+
+  def self.error
+    '❌ Ocurrió un error al obtener las sugerencias. Por favor, intentá nuevamente más tarde.'
+  end
 end

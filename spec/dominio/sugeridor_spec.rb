@@ -13,15 +13,16 @@ describe Sugeridor do
   let(:sugeridor) { described_class.new(puerto_api, puerto_ia) }
   let(:usuario) { Usuario.new(nombre: 'Ana', email: 'ana@mail.com', chat_id: '1') }
 
-  it 'informa el error cuando la API no devuelve sugerencias' do
+  it 'devuelve nil cuando la API no devuelve sugerencias' do
     allow(puerto_api).to receive(:obtener_sugerencias).and_return(nil)
-    expect(sugeridor.para(usuario)).to eq(Mensajes.mensaje_sugerencias_error)
+    expect(sugeridor.para(usuario)).to be_nil
   end
 
-  it 'renderiza las sugerencias obtenidas' do
+  it 'devuelve el objeto de sugerencias obtenido' do
     item = SugerenciasLikes::Item.new(titulo: 'Inception', tipo: 'pelicula', likes: 2)
-    allow(puerto_api).to receive(:obtener_sugerencias).and_return(SugerenciasLikes.new(items: [item]))
-    expect(sugeridor.para(usuario)).to include('💡 Sugerencias por likes', 'Inception')
+    sugerencias = SugerenciasLikes.new(items: [item])
+    allow(puerto_api).to receive(:obtener_sugerencias).and_return(sugerencias)
+    expect(sugeridor.para(usuario)).to eq(sugerencias)
   end
 
   it 'traduce la sinopsis de una sugerencia detallada' do
@@ -29,7 +30,7 @@ describe Sugeridor do
     sugerencia = SugerenciaDetallada.new(titulo: 'Inception', genero: 'Accion', anio: 2010, detalles_omdb: detalles)
     allow(puerto_api).to receive(:obtener_sugerencias).and_return(sugerencia)
     allow(puerto_ia).to receive(:traducir_al_espanol).with('Original').and_return('Traducida')
-    expect(sugeridor.para(usuario)).to include('Traducida')
+    expect(sugeridor.para(usuario).sinopsis).to eq('Traducida')
   end
 
   it 'conserva la sinopsis original si la traduccion esta vacia' do
@@ -37,6 +38,6 @@ describe Sugeridor do
     sugerencia = SugerenciaDetallada.new(titulo: 'Inception', genero: 'Accion', anio: 2010, detalles_omdb: detalles)
     allow(puerto_api).to receive(:obtener_sugerencias).and_return(sugerencia)
     allow(puerto_ia).to receive(:traducir_al_espanol).and_return('  ')
-    expect(sugeridor.para(usuario)).to include('Original')
+    expect(sugeridor.para(usuario).sinopsis).to eq('Original')
   end
 end

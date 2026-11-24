@@ -56,5 +56,11 @@ describe 'Presentadores de sugerencias' do
         '🍿😕 Por el momento no tenemos sugerencias disponibles para vos.'
       )
     end
+
+    it 'formatea mensaje de error' do
+      expect(described_class.error).to eq(
+        '❌ Ocurrió un error al obtener las sugerencias. Por favor, intentá nuevamente más tarde.'
+      )
+    end
   end
 end

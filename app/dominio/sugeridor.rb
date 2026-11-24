@@ -1,5 +1,3 @@
-require_relative '../mensajes'
-require_relative '../presentadores/presentador_sugerencias'
 require_relative 'sugerencia_detallada'
 
 class Sugeridor
@@ -10,9 +8,9 @@ class Sugeridor
 
   def para(usuario)
     sugerencia = @puerto_api.obtener_sugerencias(usuario.email)
-    return Mensajes.mensaje_sugerencias_error if sugerencia.nil?
+    return nil if sugerencia.nil?
 
-    PresentadorSugerencias.render(traducir_sinopsis(sugerencia))
+    traducir_sinopsis(sugerencia)
   end
 
   private
