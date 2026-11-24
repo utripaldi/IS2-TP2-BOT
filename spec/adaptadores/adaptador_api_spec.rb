@@ -2,14 +2,16 @@ require 'spec_helper'
 require 'faraday'
 require_relative '../../app/adaptadores/adaptador_api'
 require_relative '../../app/dominio/calificacion'
+require_relative '../../app/dominio/contenido_lista'
 require_relative '../../app/dominio/novedad'
+require_relative '../../app/dominio/resultado_lista'
 require_relative '../../app/dominio/usuario'
 
 describe AdaptadorApi do
   let(:http_client) { instance_double(Faraday::Connection) }
   let(:adaptador) { described_class.new('http://fake-api:3000', http_client) }
-  let(:datos_lista) { { email: 'juan@test.com', titulo: 'Inception' } }
-  let(:payload_lista) { datos_lista.to_json }
+  let(:contenido_lista) { ContenidoLista.new(email: 'juan@test.com', titulo: 'Inception') }
+  let(:payload_lista) { { email: 'juan@test.com', titulo: 'Inception' }.to_json }
   let(:lista_api) do
     { peliculas: [{ titulo: 'Avatar', genero: 'Ciencia Ficcion', anio: 2009 }],
       series: [], miniseries: [] }
@@ -125,29 +127,24 @@ describe AdaptadorApi do
 
   it 'agrega un contenido a la lista cuando la API responde 201' do
     allow(http_client).to receive(:post).with('lista', payload_lista, anything).and_return(fake_response(201, '{"codigo":"P1","titulo":"Inception","tipo":"pelicula","cantidad":1,"agregado":true}'))
-    resultado = adaptador.agregar_a_lista(datos_lista)
-    expect(resultado[:ok]).to be true
-    expect(resultado).to include(cantidad: 1, agregado: true)
+    resultado = adaptador.agregar_a_lista(contenido_lista)
+    expect(resultado).to have_attributes(cantidad: 1, agregado: true)
+    expect(resultado.contenido).to have_attributes(codigo: 'P1', titulo: 'Inception', tipo: 'pelicula')
   end
 
-  it 'devuelve el error de limite de la API al agregar a la lista' do
+  it 'lanza el error de limite de la API al agregar a la lista' do
     allow(http_client).to receive(:post).and_return(fake_response(400, '{"error":"Lista llena","codigo_error":"lista_llena"}'))
-    resultado = adaptador.agregar_a_lista(datos_lista)
-    expect(resultado[:ok]).to be false
-    expect(resultado[:tipo_error]).to eq(:lista_llena)
+    expect { adaptador.agregar_a_lista(contenido_lista) }.to raise_error(ListaLlenaError)
   end
 
-  it 'devuelve el error de contenido inexistente al agregar a la lista' do
+  it 'lanza el error de contenido inexistente al agregar a la lista' do
     allow(http_client).to receive(:post).and_return(fake_response(404, '{"error":"Contenido inexistente","codigo_error":"contenido_inexistente"}'))
-    resultado = adaptador.agregar_a_lista(email: 'juan@test.com', titulo: 'Desconocido')
-    expect(resultado[:ok]).to be false
-    expect(resultado[:tipo_error]).to eq(:contenido_inexistente)
+    expect { adaptador.agregar_a_lista(ContenidoLista.new(email: 'juan@test.com', titulo: 'Desconocido')) }.to raise_error(ContenidoInexistenteError)
   end
 
-  it 'devuelve error si falla la conexion al agregar a la lista' do
+  it 'lanza error si falla la conexion al agregar a la lista' do
     allow(http_client).to receive(:post).and_raise(Faraday::ConnectionFailed.new('timeout'))
-    resultado = adaptador.agregar_a_lista(datos_lista)
-    expect(resultado[:ok]).to be false
+    expect { adaptador.agregar_a_lista(contenido_lista) }.to raise_error(ApiError)
   end
 
   it 'obtiene la lista del usuario cuando la API responde 200' do

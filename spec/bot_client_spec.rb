@@ -6,6 +6,8 @@ require 'web_mock'
 require "#{File.dirname(__FILE__)}/../app/bot_client"
 require "#{File.dirname(__FILE__)}/../app/presentadores/presentador_sugerencias"
 require "#{File.dirname(__FILE__)}/../app/adaptadores/mapeador_sugerencias_api"
+require_relative '../app/dominio/contenido_lista'
+require_relative '../app/dominio/resultado_lista'
 require_relative '../app/dominio/usuario'
 
 def when_i_send_text(token, message_text)
@@ -166,7 +168,7 @@ describe 'BotClient' do
 
   it 'agrega contenido a la lista y envia el mensaje esperado' do
     api.registrar_usuario(Usuario.new(email: 'egutter@mail.com', nombre: 'Emilio', chat_id: '141733544'))
-    api.resultado_lista_mock = { ok: true, contenido: { titulo: 'Parasite', tipo: 'pelicula' }, cantidad: 8, agregado: true }
+    api.resultado_lista_mock = ResultadoLista.new(contenido: ContenidoLista.new(titulo: 'Parasite', tipo: 'pelicula'), cantidad: 8, agregado: true)
     when_i_send_text(token, 'Quiero agregar Parasite a mi lista')
     then_i_get_text(token, mensaje_agregado_a_lista_esperado)
     BotClient.new(api, ia, token, 'error', nil).run_once

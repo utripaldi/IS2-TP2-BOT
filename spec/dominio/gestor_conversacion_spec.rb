@@ -2,6 +2,8 @@ require 'spec_helper'
 require_relative '../../app/dominio/gestor_conversacion'
 require_relative '../../app/adaptadores/adaptador_ia_mock'
 require_relative '../../app/adaptadores/adaptador_api_mock'
+require_relative '../../app/dominio/contenido_lista'
+require_relative '../../app/dominio/resultado_lista'
 require_relative '../../app/dominio/usuario'
 require_relative '../../app/presentadores/presentador_sugerencias'
 
@@ -22,7 +24,11 @@ describe GestorConversacion do
   end
 
   def resultado_lista(agregado:, cantidad:)
-    { ok: true, contenido: { titulo: 'Parasite', tipo: 'pelicula' }, cantidad: cantidad, agregado: agregado }
+    ResultadoLista.new(
+      contenido: ContenidoLista.new(titulo: 'Parasite', tipo: 'pelicula'),
+      cantidad: cantidad,
+      agregado: agregado
+    )
   end
 
   def lista_completa
@@ -158,7 +164,7 @@ describe GestorConversacion do
     it 'agrega un contenido a la lista del usuario registrado' do
       respuesta = manager.procesar_mensaje(chat_id, user_name, 'Quiero agregar Inception a mi lista')
       expect(respuesta).to eq(MensajesLista.contenido_agregado('Inception', 'pelicula', 1))
-      expect(api_mock.agregados_a_lista.last).to eq(email: 'pepito@mail.com', titulo: 'Inception')
+      expect(api_mock.agregados_a_lista.last).to have_attributes(email: 'pepito@mail.com', titulo: 'Inception')
     end
 
     it 'informa cuando el contenido ya estaba en la lista' do
@@ -168,13 +174,13 @@ describe GestorConversacion do
     end
 
     it 'informa cuando la lista esta llena' do
-      api_mock.resultado_lista_mock = { ok: false, tipo_error: :lista_llena }
+      allow(api_mock).to receive(:agregar_a_lista).and_raise(ListaLlenaError)
       respuesta = manager.procesar_mensaje(chat_id, user_name, 'Quiero agregar Parasite a mi lista')
       expect(respuesta).to eq(MensajesLista.lista_llena)
     end
 
     it 'informa cuando el contenido no existe' do
-      api_mock.resultado_lista_mock = { ok: false, tipo_error: :contenido_inexistente }
+      allow(api_mock).to receive(:agregar_a_lista).and_raise(ContenidoInexistenteError)
       respuesta = manager.procesar_mensaje(chat_id, user_name, 'Quiero agregar Desconocida a mi lista')
       expect(respuesta).to eq(MensajesLista.contenido_inexistente)
     end

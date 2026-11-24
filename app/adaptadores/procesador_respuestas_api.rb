@@ -1,6 +1,9 @@
 require 'json'
 require_relative '../dominio/calificacion'
+require_relative '../dominio/contenido_lista'
+require_relative '../dominio/errores'
 require_relative '../dominio/novedad'
+require_relative '../dominio/resultado_lista'
 require_relative '../dominio/usuario'
 
 class ProcesadorRespuestasApi
@@ -49,14 +52,20 @@ class ProcesadorRespuestasApi
   end
 
   def agregar_a_lista(response)
-    body = parsear(response&.body)
-    return respuesta_lista_exitosa(body) if response&.status == 201
+    return unless response&.status == 201
 
-    {
-      ok: false,
-      error: body[:error] || 'Error al agregar a la lista',
-      tipo_error: body[:codigo_error]&.to_sym
-    }
+    body = parsear(response.body)
+    contenido = ContenidoLista.new(codigo: body[:codigo], titulo: body[:titulo], tipo: body[:tipo])
+    ResultadoLista.new(contenido: contenido, cantidad: body[:cantidad], agregado: body[:agregado])
+  end
+
+  def error_de_lista(response)
+    body = parsear(response&.body)
+    case body[:codigo_error]&.to_sym
+    when :lista_llena then ListaLlenaError
+    when :contenido_inexistente then ContenidoInexistenteError
+    else ApiError
+    end
   end
 
   def obtener_lista(response)
@@ -68,12 +77,5 @@ class ProcesadorRespuestasApi
       error: body[:error] || 'Error al obtener la lista',
       tipo_error: body[:codigo_error]&.to_sym
     }
-  end
-
-  private
-
-  def respuesta_lista_exitosa(body)
-    contenido = { codigo: body[:codigo], titulo: body[:titulo], tipo: body[:tipo] }
-    { ok: true, contenido: contenido, cantidad: body[:cantidad], agregado: body[:agregado] }
   end
 end

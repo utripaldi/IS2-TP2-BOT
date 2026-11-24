@@ -1,7 +1,9 @@
 require_relative '../puertos/puerto_api'
 require_relative '../dominio/calificacion'
+require_relative '../dominio/contenido_lista'
 require_relative '../dominio/errores'
 require_relative '../dominio/novedad'
+require_relative '../dominio/resultado_lista'
 require_relative '../dominio/usuario'
 require_relative './mapeador_sugerencias_api'
 
@@ -69,14 +71,17 @@ class AdaptadorApiMock < PuertoApi
     @novedades_mock
   end
 
-  def agregar_a_lista(datos_contenido)
-    return { ok: false, error: 'Error simulado' } if @debe_fallar
+  def agregar_a_lista(contenido)
+    raise ApiError if @debe_fallar
 
-    @agregados_a_lista << datos_contenido.dup
+    @agregados_a_lista << contenido
     return @resultado_lista_mock if @resultado_lista_mock
 
-    { ok: true, contenido: { titulo: datos_contenido[:titulo], tipo: 'pelicula' },
-      cantidad: @agregados_a_lista.size, agregado: true }
+    ResultadoLista.new(
+      contenido: ContenidoLista.new(titulo: contenido.titulo, tipo: 'pelicula'),
+      cantidad: @agregados_a_lista.size,
+      agregado: true
+    )
   end
 
   def obtener_lista(_email)

@@ -1,4 +1,6 @@
 require_relative '../mensajes_lista'
+require_relative 'contenido_lista'
+require_relative 'errores'
 
 class GestorLista
   def initialize(puerto_api)
@@ -9,10 +11,14 @@ class GestorLista
     titulo = titulo.to_s.strip
     return MensajesLista.titulo_requerido if titulo.empty?
 
-    resultado = @puerto_api.agregar_a_lista(email: usuario.email, titulo: titulo)
-    return mensaje_error(resultado[:tipo_error]) unless resultado[:ok]
-
-    mensaje_exitoso(resultado)
+    contenido = ContenidoLista.new(email: usuario.email, titulo: titulo)
+    mensaje_exitoso(@puerto_api.agregar_a_lista(contenido))
+  rescue ListaLlenaError
+    MensajesLista.lista_llena
+  rescue ContenidoInexistenteError
+    MensajesLista.contenido_inexistente
+  rescue ApiError
+    MensajesLista.error_al_agregar
   end
 
   def ver(usuario)
@@ -25,16 +31,9 @@ class GestorLista
   private
 
   def mensaje_exitoso(resultado)
-    contenido = resultado[:contenido]
-    return MensajesLista.contenido_duplicado(contenido[:titulo], contenido[:tipo], resultado[:cantidad]) unless resultado[:agregado]
+    contenido = resultado.contenido
+    return MensajesLista.contenido_duplicado(contenido.titulo, contenido.tipo, resultado.cantidad) unless resultado.agregado
 
-    MensajesLista.contenido_agregado(contenido[:titulo], contenido[:tipo], resultado[:cantidad])
-  end
-
-  def mensaje_error(tipo_error)
-    return MensajesLista.lista_llena if tipo_error == :lista_llena
-    return MensajesLista.contenido_inexistente if tipo_error == :contenido_inexistente
-
-    MensajesLista.error_al_agregar
+    MensajesLista.contenido_agregado(contenido.titulo, contenido.tipo, resultado.cantidad)
   end
 end
