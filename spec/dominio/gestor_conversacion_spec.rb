@@ -7,6 +7,7 @@ require_relative '../../app/dominio/lista_contenidos'
 require_relative '../../app/dominio/resultado_lista'
 require_relative '../../app/dominio/usuario'
 require_relative '../../app/presentadores/presentador_conversacion'
+require_relative '../../app/presentadores/presentador_likes'
 require_relative '../../app/presentadores/presentador_lista'
 require_relative '../../app/presentadores/presentador_novedades'
 require_relative '../../app/presentadores/presentador_sugerencias'
@@ -207,6 +208,13 @@ describe GestorConversacion do
     it 'informa cuando la lista no tiene contenidos' do
       respuesta = manager.procesar_mensaje(chat_id, user_name, 'Quiero ver mi lista')
       expect(respuesta).to eq(PresentadorLista.lista_vacia)
+    end
+
+    it 'muestra los contenidos likeados del usuario' do
+      api_mock.likes_mock = lista_completa
+      respuesta = manager.procesar_mensaje(chat_id, user_name, 'Quiero ver mis likes')
+      expect(respuesta).to include('👍 Mis likes', '🎥 Películas', '📺 Series', '🎬 Miniseries')
+      expect(respuesta).to include('• El Padrino · Crimen · 1972', 'Le diste like a 7 contenidos')
     end
 
     it 'informa un error si no se pudo obtener la lista' do

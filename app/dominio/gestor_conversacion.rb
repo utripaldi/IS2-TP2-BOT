@@ -1,4 +1,5 @@
 require_relative 'despachador_intenciones'
+require_relative 'consulta_likes'
 require_relative 'errores'
 require_relative 'gestor_lista'
 require_relative 'interpretacion_ia'
@@ -17,7 +18,8 @@ class GestorConversacion
     @despachador = DespachadorIntenciones.new(
       sugeridor: Sugeridor.new(puerto_api, puerto_ia),
       novedades: Novedades.new(puerto_api),
-      lista: GestorLista.new(puerto_api)
+      lista: GestorLista.new(puerto_api),
+      likes: ConsultaLikes.new(puerto_api)
     )
     @sesiones = {}
   end

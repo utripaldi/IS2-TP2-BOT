@@ -1,4 +1,5 @@
 require_relative '../presentadores/presentador_conversacion'
+require_relative '../presentadores/presentador_likes'
 require_relative '../presentadores/presentador_lista'
 require_relative '../presentadores/presentador_novedades'
 require_relative '../presentadores/presentador_registro'
@@ -6,10 +7,11 @@ require_relative '../presentadores/presentador_sugerencias'
 require_relative 'errores'
 
 class DespachadorIntenciones
-  def initialize(sugeridor:, novedades:, lista:)
+  def initialize(sugeridor:, novedades:, lista:, likes:)
     @sugeridor = sugeridor
     @novedades = novedades
     @lista = lista
+    @likes = likes
     @handlers = handlers
   end
 
@@ -31,7 +33,8 @@ class DespachadorIntenciones
       pedir_novedades: method(:despachar_novedades),
       agregar_a_lista: method(:despachar_agregar_a_lista),
       ver_lista: method(:despachar_ver_lista),
-      eliminar_de_lista: method(:despachar_eliminar_de_lista)
+      eliminar_de_lista: method(:despachar_eliminar_de_lista),
+      consultar_likes: method(:despachar_likes)
     }
   end
 
@@ -70,5 +73,11 @@ class DespachadorIntenciones
     PresentadorLista.render_eliminar(resultado)
   rescue TituloRequeridoError, ContenidoNoEnListaError, ApiError => e
     PresentadorLista.render_error_eliminar(e)
+  end
+
+  def despachar_likes(usuario, _interpretacion)
+    PresentadorLikes.render(@likes.para(usuario))
+  rescue ApiError
+    PresentadorLikes.error_al_obtener
   end
 end

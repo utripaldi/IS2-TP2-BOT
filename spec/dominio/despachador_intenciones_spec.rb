@@ -1,5 +1,6 @@
 require 'spec_helper'
 require_relative '../../app/dominio/contenido_lista'
+require_relative '../../app/dominio/consulta_likes'
 require_relative '../../app/dominio/despachador_intenciones'
 require_relative '../../app/dominio/errores'
 require_relative '../../app/dominio/gestor_lista'
@@ -11,6 +12,7 @@ require_relative '../../app/dominio/resultado_lista'
 require_relative '../../app/dominio/sugerencias_vacias'
 require_relative '../../app/dominio/sugeridor'
 require_relative '../../app/presentadores/presentador_conversacion'
+require_relative '../../app/presentadores/presentador_likes'
 require_relative '../../app/presentadores/presentador_lista'
 require_relative '../../app/presentadores/presentador_novedades'
 require_relative '../../app/presentadores/presentador_registro'
@@ -20,13 +22,18 @@ describe DespachadorIntenciones do
   let(:sugeridor) { instance_double(Sugeridor, para: 'sugerencias') }
   let(:novedades) { instance_double(Novedades, para: [novedad]) }
   let(:lista) { instance_double(GestorLista) }
-  let(:usuario) { Struct.new(:nombre).new('Ana') }
+  let(:usuario) { Struct.new(:nombre, :email).new('Juan', 'juan@mail.com') }
   let(:despachador) do
     described_class.new(
       sugeridor: sugeridor,
       novedades: novedades,
-      lista: lista
+      lista: lista,
+      likes: consulta_likes
     )
+  end
+
+  def consulta_likes
+    @consulta_likes ||= instance_double(ConsultaLikes)
   end
 
   def novedad
@@ -59,13 +66,13 @@ describe DespachadorIntenciones do
 
   it 'reutiliza el manejador para las intenciones de registro' do
     expect(despachador.despachar(:dar_email, usuario, nil)).to eq(
-      PresentadorRegistro.usuario_ya_registrado('Ana')
+      PresentadorRegistro.usuario_ya_registrado('Juan')
     )
   end
 
   it 'usa PresentadorConversacion para intenciones no registradas' do
     expect(despachador.despachar(:saludo, usuario, nil)).to eq(
-      PresentadorConversacion.saludo_registrado('Ana')
+      PresentadorConversacion.saludo_registrado('Juan')
     )
   end
 
@@ -114,5 +121,16 @@ describe DespachadorIntenciones do
     expect(despachador.despachar(:eliminar_de_lista, usuario, inter)).to eq(
       PresentadorLista.contenido_no_en_lista
     )
+  end
+
+  it 'despacha consultar_likes renderizando con PresentadorLikes' do
+    likes = ListaContenidos.new
+    allow(consulta_likes).to receive(:para).with(usuario).and_return(likes)
+    expect(despachador.despachar(:consultar_likes, usuario, nil)).to eq(PresentadorLikes.render(likes))
+  end
+
+  it 'despacha consultar_likes manejando el error de la API' do
+    allow(consulta_likes).to receive(:para).and_raise(ApiError)
+    expect(despachador.despachar(:consultar_likes, usuario, nil)).to eq(PresentadorLikes.error_al_obtener)
   end
 end
