@@ -38,6 +38,11 @@ describe DespachadorIntenciones do
     ResultadoLista.new(contenido: contenido, cantidad: 1, agregado: true)
   end
 
+  def resultado_eliminar
+    contenido = ContenidoLista.new(titulo: 'Inception', tipo: 'pelicula')
+    ResultadoLista.new(contenido: contenido, cantidad: 0, agregado: false)
+  end
+
   it 'despacha sugerencias renderizando con PresentadorSugerencias' do
     sugerencia = SugerenciasVacias.new
     allow(sugeridor).to receive(:para).with(usuario).and_return(sugerencia)
@@ -92,6 +97,22 @@ describe DespachadorIntenciones do
     allow(lista).to receive(:ver).with(usuario).and_raise(ApiError)
     expect(despachador.despachar(:ver_lista, usuario, nil)).to eq(
       PresentadorLista.error_al_obtener
+    )
+  end
+
+  it 'despacha eliminar_de_lista renderizando con PresentadorLista' do
+    inter = InterpretacionIA.new(:eliminar_de_lista, titulo: 'Inception')
+    allow(lista).to receive(:eliminar).with(usuario, 'Inception').and_return(resultado_eliminar)
+    expect(despachador.despachar(:eliminar_de_lista, usuario, inter)).to eq(
+      PresentadorLista.render_eliminar(resultado_eliminar)
+    )
+  end
+
+  it 'despacha eliminar_de_lista manejando errores con PresentadorLista' do
+    inter = InterpretacionIA.new(:eliminar_de_lista, titulo: 'Inception')
+    allow(lista).to receive(:eliminar).and_raise(ContenidoNoEnListaError)
+    expect(despachador.despachar(:eliminar_de_lista, usuario, inter)).to eq(
+      PresentadorLista.contenido_no_en_lista
     )
   end
 end

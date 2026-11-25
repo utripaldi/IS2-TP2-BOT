@@ -30,7 +30,8 @@ class DespachadorIntenciones
       pedir_sugerencias: method(:despachar_sugerencias),
       pedir_novedades: method(:despachar_novedades),
       agregar_a_lista: method(:despachar_agregar_a_lista),
-      ver_lista: method(:despachar_ver_lista)
+      ver_lista: method(:despachar_ver_lista),
+      eliminar_de_lista: method(:despachar_eliminar_de_lista)
     }
   end
 
@@ -62,5 +63,12 @@ class DespachadorIntenciones
     PresentadorLista.render(@lista.ver(usuario))
   rescue ApiError
     PresentadorLista.error_al_obtener
+  end
+
+  def despachar_eliminar_de_lista(usuario, interpretacion)
+    resultado = @lista.eliminar(usuario, interpretacion.titulo)
+    PresentadorLista.render_eliminar(resultado)
+  rescue TituloRequeridoError, ContenidoNoEnListaError, ApiError => e
+    PresentadorLista.render_error_eliminar(e)
   end
 end
