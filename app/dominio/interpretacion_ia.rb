@@ -8,6 +8,7 @@ class InterpretacionIA
     pedir_novedades
     agregar_a_lista
     ver_lista
+    eliminar_de_lista
     buscar_contenido
     ayuda
     desconocido

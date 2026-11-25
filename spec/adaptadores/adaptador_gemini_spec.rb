@@ -15,6 +15,12 @@ describe AdaptadorGemini do
     }] } }] }.to_json
   end
 
+  def json_eliminar_lista
+    { candidates: [{ content: { parts: [{
+      text: '{"intencion":"eliminar_de_lista","datos":{"titulo":"Inception"}}'
+    }] } }] }.to_json
+  end
+
   it 'parsea respuesta json valida devuelta por la API de Gemini' do
     allow(http_client).to receive(:post).and_return(response_gemini)
     contexto = Sesion.new.tap(&:solicitar_dato_faltante)
@@ -62,6 +68,12 @@ describe AdaptadorGemini do
     allow(http_client).to receive(:post).and_return(Struct.new(:status, :body).new(200, json))
     adaptador = described_class.new('fake_key', http_client)
     expect(adaptador.interpretar('Quiero ver mi lista').intencion).to eq(:ver_lista)
+  end
+
+  it 'parsea la intencion eliminar_de_lista con el titulo del contenido' do
+    allow(http_client).to receive(:post).and_return(Struct.new(:status, :body).new(200, json_eliminar_lista))
+    resultado = adaptador.interpretar('Quiero eliminar Inception de mi lista')
+    expect(resultado).to have_attributes(intencion: :eliminar_de_lista, titulo: 'Inception')
   end
 
   it 'devuelve intencion :error cuando no hay api_key configurada' do

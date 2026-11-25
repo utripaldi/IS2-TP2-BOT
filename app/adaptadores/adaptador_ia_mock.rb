@@ -1,5 +1,6 @@
 require_relative '../puertos/puerto_ia'
 require_relative '../dominio/interpretacion_ia'
+require_relative './interpretador_intenciones_lista_mock'
 
 class AdaptadorIAMock < PuertoIA
   attr_accessor :siguiente_respuesta, :traduccion_mock
@@ -8,6 +9,7 @@ class AdaptadorIAMock < PuertoIA
     super()
     @siguiente_respuesta = siguiente_respuesta
     @traduccion_mock = nil
+    @interpretador_lista = InterpretadorIntencionesListaMock.new
   end
 
   def traducir_al_espanol(texto)
@@ -61,16 +63,10 @@ class AdaptadorIAMock < PuertoIA
   end
 
   def interpretar_sin_email(texto, contexto)
-    intencion_lista = interpretar_intencion_lista(texto)
+    intencion_lista = @interpretador_lista.interpretar(texto)
     return intencion_lista if intencion_lista
 
     interpretar_otras_intenciones(texto, contexto)
-  end
-
-  def interpretar_intencion_lista(texto)
-    return interpretar_agregar_a_lista(texto) if agregar_a_lista_solicitada?(texto)
-
-    InterpretacionIA.new(:ver_lista) if ver_lista_solicitada?(texto)
   end
 
   def interpretar_otras_intenciones(texto, contexto)
@@ -85,24 +81,6 @@ class AdaptadorIAMock < PuertoIA
 
   def interpretar_busqueda(texto)
     InterpretacionIA.new(:buscar_contenido, titulo: texto.sub(/buscar\s+/i, ''))
-  end
-
-  def agregar_a_lista_solicitada?(texto)
-    texto = texto.downcase
-    texto.include?('lista') && (texto.include?('agregar') || texto.include?('sumar'))
-  end
-
-  def interpretar_agregar_a_lista(texto)
-    InterpretacionIA.new(:agregar_a_lista, titulo: extraer_titulo_lista(texto))
-  end
-
-  def ver_lista_solicitada?(texto)
-    texto = texto.downcase
-    texto.include?('lista') && %w[ver mostr consult tengo].any? { |expresion| texto.include?(expresion) }
-  end
-
-  def extraer_titulo_lista(texto)
-    texto[/(?:agregar|sumar)\s+(.+?)\s+a\s+mi\s+lista/i, 1]&.strip
   end
 
   def sugerencias_solicitadas?(texto)

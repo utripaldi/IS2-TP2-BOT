@@ -69,7 +69,8 @@ class AdaptadorGemini < PuertoIA
     'Sos el asistente conversacional inteligente del bot de Netflix en Telegram. ' \
       "Analiza el mensaje '#{mensaje}' y su contexto #{ctx.to_json} para clasificar su intención y extraer entidades. " \
       "Devuelve un JSON con: 'intencion' (saludo, registrarse, dar_nombre, dar_email, pedir_sugerencias, " \
-      "pedir_novedades, agregar_a_lista, ver_lista, ayuda, desconocido) y 'datos' ('nombre', 'email', 'titulo')."
+      'pedir_novedades, agregar_a_lista, ver_lista, eliminar_de_lista, ayuda, desconocido) ' \
+      "y 'datos' ('nombre', 'email', 'titulo')."
   end
 
   def procesar_respuesta(body)
