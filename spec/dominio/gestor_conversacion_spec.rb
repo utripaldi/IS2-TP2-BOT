@@ -214,5 +214,17 @@ describe GestorConversacion do
       respuesta = manager.procesar_mensaje(chat_id, user_name, 'Quiero ver mi lista')
       expect(respuesta).to eq(PresentadorLista.error_al_obtener)
     end
+
+    it 'elimina un contenido de la lista del usuario registrado' do
+      respuesta = manager.procesar_mensaje(chat_id, user_name, 'Quiero eliminar Inception de mi lista')
+      expect(respuesta).to include('🗑️ ¡Eliminado de tu lista!', '🎥 Inception')
+      expect(api_mock.eliminados_de_lista.last).to have_attributes(email: 'pepito@mail.com', titulo: 'Inception')
+    end
+
+    it 'informa cuando el contenido no estaba en la lista' do
+      allow(api_mock).to receive(:eliminar_de_lista).and_raise(ContenidoNoEnListaError)
+      respuesta = manager.procesar_mensaje(chat_id, user_name, 'Quiero quitar Inception de mi lista')
+      expect(respuesta).to eq(PresentadorLista.contenido_no_en_lista)
+    end
   end
 end

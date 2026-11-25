@@ -92,6 +92,13 @@ def mensaje_lista_esperado
     '📂 Tenés 1 de 20 contenidos guardados.'
 end
 
+def mensaje_eliminado_de_lista_esperado
+  "🗑️ ¡Eliminado de tu lista!\n_______________________\n\n" \
+    "🎥 Parasite\n\n" \
+    "📋 Tenés 0 de 20 contenidos guardados.\n\n" \
+    '✨ Tu lista queda actualizada.'
+end
+
 describe 'BotClient' do
   let(:api) { AdaptadorApiMock.new }
   let(:ia) { AdaptadorIAMock.new('') }
@@ -182,6 +189,13 @@ describe 'BotClient' do
     api.lista_mock = ListaContenidos.new(peliculas: [ContenidoLista.new(titulo: 'El Padrino', genero: 'Crimen', anio: 1972)])
     when_i_send_text(token, 'Quiero ver mi lista')
     then_i_get_text(token, mensaje_lista_esperado)
+    BotClient.new(api, ia, token, 'error', nil).run_once
+  end
+
+  it 'elimina contenido de la lista y envia el mensaje esperado' do
+    api.registrar_usuario(Usuario.new(email: 'egutter@mail.com', nombre: 'Emilio', chat_id: '141733544'))
+    when_i_send_text(token, 'Quiero eliminar Parasite de mi lista')
+    then_i_get_text(token, mensaje_eliminado_de_lista_esperado)
     BotClient.new(api, ia, token, 'error', nil).run_once
   end
 end
