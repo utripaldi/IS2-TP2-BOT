@@ -99,6 +99,22 @@ def mensaje_eliminado_de_lista_esperado
     '✨ Tu lista queda actualizada.'
 end
 
+def mensaje_likes_esperado
+  "👍 Mis likes\n_______________________\n\n" \
+    "🎥 Películas\n• El Padrino · Crimen, Drama · 1972\n• Parasite · Drama, Suspenso · 2019\n\n" \
+    "👍 Le diste like a 2 contenidos.\n\n" \
+    '📣 ¡Recomendá tus favoritos a quien quieras!'
+end
+
+def likes_del_usuario
+  ListaContenidos.new(
+    peliculas: [
+      ContenidoLista.new(titulo: 'El Padrino', genero: 'Crimen, Drama', anio: 1972),
+      ContenidoLista.new(titulo: 'Parasite', genero: 'Drama, Suspenso', anio: 2019)
+    ]
+  )
+end
+
 describe 'BotClient' do
   let(:api) { AdaptadorApiMock.new }
   let(:ia) { AdaptadorIAMock.new('') }
@@ -196,6 +212,14 @@ describe 'BotClient' do
     api.registrar_usuario(Usuario.new(email: 'egutter@mail.com', nombre: 'Emilio', chat_id: '141733544'))
     when_i_send_text(token, 'Quiero eliminar Parasite de mi lista')
     then_i_get_text(token, mensaje_eliminado_de_lista_esperado)
+    BotClient.new(api, ia, token, 'error', nil).run_once
+  end
+
+  it 'muestra los likes del usuario y envia el mensaje esperado' do
+    api.registrar_usuario(Usuario.new(email: 'egutter@mail.com', nombre: 'Emilio', chat_id: '141733544'))
+    api.likes_mock = likes_del_usuario
+    when_i_send_text(token, 'Quiero ver mis likes')
+    then_i_get_text(token, mensaje_likes_esperado)
     BotClient.new(api, ia, token, 'error', nil).run_once
   end
 end
