@@ -30,4 +30,8 @@ class PuertoApi
   def eliminar_de_lista(_contenido)
     raise NotImplementedError, 'Los adaptadores de API deben implementar #eliminar_de_lista'
   end
+
+  def obtener_likes(_email)
+    raise NotImplementedError, 'Los adaptadores de API deben implementar #obtener_likes'
+  end
 end

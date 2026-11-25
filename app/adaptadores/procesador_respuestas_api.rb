@@ -78,6 +78,16 @@ class ProcesadorRespuestasApi
   end
 
   def obtener_lista(response)
+    contenidos_agrupados(response)
+  end
+
+  def obtener_likes(response)
+    contenidos_agrupados(response)
+  end
+
+  private
+
+  def contenidos_agrupados(response)
     return unless response&.status == 200
 
     body = parsear(response.body)
@@ -87,8 +97,6 @@ class ProcesadorRespuestasApi
       miniseries: contenidos(body[:miniseries])
     )
   end
-
-  private
 
   def contenidos(datos)
     Array(datos).map do |contenido|

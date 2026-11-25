@@ -12,7 +12,7 @@ class AdaptadorApiMock < PuertoApi
   EMAIL_REGEX = /\A[\w+\-.]+@[a-z\d-]+(\.[a-z]+)*\.[a-z]+\z/i
 
   attr_accessor :debe_fallar, :descripcion_calificacion, :sugerencias_mock,
-                :novedades_mock, :resultado_lista_mock, :lista_mock
+                :novedades_mock, :resultado_lista_mock, :lista_mock, :likes_mock
   attr_reader :calificaciones, :agregados_a_lista, :eliminados_de_lista
 
   def initialize
@@ -24,6 +24,7 @@ class AdaptadorApiMock < PuertoApi
     @debe_fallar = false
     @resultado_lista_mock = nil
     @lista_mock = ListaContenidos.new
+    @likes_mock = ListaContenidos.new
     @descripcion_calificacion = 'Inception'
     @sugerencias_mock = [
       { codigo: 'MS1', titulo: 'Chernobyl', tipo: 'miniserie', likes: 1250 },
@@ -97,5 +98,11 @@ class AdaptadorApiMock < PuertoApi
     @eliminados_de_lista << contenido
     eliminado = ContenidoLista.new(titulo: contenido.titulo, tipo: 'pelicula')
     ResultadoLista.new(contenido: eliminado, cantidad: @lista_mock.cantidad, agregado: false)
+  end
+
+  def obtener_likes(_email)
+    raise ApiError if @debe_fallar
+
+    @likes_mock
   end
 end

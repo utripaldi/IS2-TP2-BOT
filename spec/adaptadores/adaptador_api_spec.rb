@@ -190,4 +190,18 @@ describe AdaptadorApi do
 
     expect { adaptador.eliminar_de_lista(contenido_lista) }.to raise_error(ApiError)
   end
+
+  it 'obtiene los likes del usuario cuando la API responde 200' do
+    allow(http_client).to receive(:get).with('likes', { email: 'juan@test.com' }).and_return(fake_response(200, lista_api.to_json))
+    resultado = adaptador.obtener_likes('juan@test.com')
+    expect(resultado).to be_a(ListaContenidos)
+    expect(resultado.peliculas.first).to have_attributes(titulo: 'Avatar', genero: 'Ciencia Ficcion', anio: 2009)
+  end
+
+  it 'lanza error de la API al obtener los likes' do
+    allow(http_client).to receive(:get)
+      .and_return(fake_response(404, '{"error":"Usuario inexistente"}'))
+
+    expect { adaptador.obtener_likes('inexistente@test.com') }.to raise_error(ApiError)
+  end
 end

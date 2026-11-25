@@ -127,6 +127,19 @@ class AdaptadorApi < PuertoApi
     raise ApiError
   end
 
+  def obtener_likes(email)
+    response = ejecutar_request('GET', "likes?email=#{email}") do |client|
+      client.get('likes', { email: email })
+    end
+    likes = @procesador_respuestas.obtener_likes(response)
+    raise ApiError if likes.nil?
+
+    likes
+  rescue StandardError => e
+    @logger.error "Error en llamada a API para obtener los likes: #{e.message}"
+    raise ApiError
+  end
+
   private
 
   def ejecutar_request(metodo = nil, endpoint = nil)
