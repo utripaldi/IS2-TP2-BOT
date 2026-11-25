@@ -111,9 +111,11 @@ class AdaptadorApi < PuertoApi
 
   def eliminar_de_lista(contenido)
     payload = { email: contenido.email, titulo: contenido.titulo }.to_json
+
     response = ejecutar_request('DELETE', 'lista') do |client|
-      client.delete('lista', payload, { 'Content-Type' => 'application/json' })
+      client.run_request(:delete, 'lista', payload, { 'Content-Type' => 'application/json' })
     end
+
     resultado = @procesador_respuestas.eliminar_de_lista(response)
     raise @procesador_respuestas.error_de_lista(response) unless resultado
 

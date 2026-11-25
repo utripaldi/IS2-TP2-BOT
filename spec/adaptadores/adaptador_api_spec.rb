@@ -26,6 +26,10 @@ describe AdaptadorApi do
     Struct.new(:status, :body).new(status, body)
   end
 
+  def respuesta_eliminacion
+    fake_response(200, '{"codigo":"P1","titulo":"Inception","tipo":"pelicula","cantidad":7}')
+  end
+
   it 'devuelve los datos del usuario si existe en la API' do
     allow(http_client).to receive(:get).with('usuarios', { chat_id: '123' })
                                        .and_return(fake_response(200, '[{"nombre": "Carlos"}]'))
@@ -167,19 +171,23 @@ describe AdaptadorApi do
   end
 
   it 'elimina un contenido de la lista cuando la API responde 200' do
-    allow(http_client).to receive(:delete).with('lista', payload_lista, anything).and_return(fake_response(200, '{"codigo":"P1","titulo":"Inception","tipo":"pelicula","cantidad":7}'))
+    allow(http_client).to receive(:run_request)
+      .with(:delete, 'lista', payload_lista, { 'Content-Type' => 'application/json' }).and_return(respuesta_eliminacion)
     resultado = adaptador.eliminar_de_lista(contenido_lista)
     expect(resultado).to have_attributes(cantidad: 7)
     expect(resultado.contenido).to have_attributes(titulo: 'Inception', tipo: 'pelicula')
   end
 
   it 'lanza error si el contenido no estaba en la lista' do
-    allow(http_client).to receive(:delete).and_return(fake_response(404, '{"error":"No estaba","codigo_error":"contenido_no_en_lista"}'))
+    allow(http_client).to receive(:run_request)
+      .and_return(fake_response(404, '{"error":"No estaba","codigo_error":"contenido_no_en_lista"}'))
     expect { adaptador.eliminar_de_lista(contenido_lista) }.to raise_error(ContenidoNoEnListaError)
   end
 
   it 'lanza error si falla la conexion al eliminar de la lista' do
-    allow(http_client).to receive(:delete).and_raise(Faraday::ConnectionFailed.new('timeout'))
+    allow(http_client).to receive(:run_request)
+      .and_raise(Faraday::ConnectionFailed.new('timeout'))
+
     expect { adaptador.eliminar_de_lista(contenido_lista) }.to raise_error(ApiError)
   end
 end
