@@ -1,5 +1,6 @@
 require_relative '../dominio/errores'
 
+# rubocop:disable Metrics/ClassLength
 class PresentadorLista
   LIMITE_MAXIMO = 20
   SEPARADOR = '_______________________'.freeze
@@ -42,6 +43,22 @@ class PresentadorLista
     end
   end
 
+  def self.render_eliminar(resultado)
+    contenido = resultado.contenido
+    "🗑️ ¡Eliminado de tu lista!\n#{SEPARADOR}\n\n" \
+      "#{icono(contenido.tipo)} #{contenido.titulo}\n\n" \
+      "📋 Tenés #{resultado.cantidad} de #{LIMITE_MAXIMO} contenidos guardados.\n\n" \
+      '✨ Tu lista queda actualizada.'
+  end
+
+  def self.render_error_eliminar(error)
+    case error
+    when TituloRequeridoError then titulo_requerido_eliminar
+    when ContenidoNoEnListaError then contenido_no_en_lista
+    else error_al_eliminar
+    end
+  end
+
   def self.contenido_agregado(titulo, tipo, cantidad)
     "✅ ¡Agregado a tu lista!\n#{SEPARADOR}\n\n" \
       "#{icono(tipo)} #{titulo}\n\n" \
@@ -73,6 +90,20 @@ class PresentadorLista
 
   def self.error_al_agregar
     '❌ No pudimos agregar el contenido a tu lista.'
+  end
+
+  def self.titulo_requerido_eliminar
+    'Indicame el título en el mismo mensaje. Por ejemplo: "Eliminar Parasite de mi lista".'
+  end
+
+  def self.contenido_no_en_lista
+    "🔍 No está en tu lista\n#{SEPARADOR}\n\n" \
+      "No encontré ese título entre tus contenidos guardados, así que no hay nada para eliminar.\n\n" \
+      '💡 Revisá que esté bien escrito o consultá tu lista para ver qué tenés guardado.'
+  end
+
+  def self.error_al_eliminar
+    '❌ No pudimos eliminar el contenido de tu lista.'
   end
 
   def self.lista_vacia
@@ -112,3 +143,4 @@ class PresentadorLista
 
   private_class_method :icono, :formatear_secciones, :seccion, :formatear_seccion, :formatear_contenido
 end
+# rubocop:enable Metrics/ClassLength

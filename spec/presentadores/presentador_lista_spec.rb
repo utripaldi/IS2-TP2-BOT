@@ -56,4 +56,15 @@ describe PresentadorLista do
   it 'renderiza error al obtener la lista' do
     expect(described_class.error_al_obtener).to eq('❌ No pudimos obtener tu lista.')
   end
+
+  it 'renderiza mensaje cuando se elimina exitosamente un contenido' do
+    esperado = "🗑️ ¡Eliminado de tu lista!\n_______________________\n\n🎥 Inception\n\n" \
+               "📋 Tenés 0 de 20 contenidos guardados.\n\n✨ Tu lista queda actualizada."
+    expect(described_class.render_eliminar(resultado(agregado: false, cantidad: 0))).to eq(esperado)
+  end
+
+  it 'renderiza los errores al eliminar un contenido' do
+    expect(described_class.render_error_eliminar(ContenidoNoEnListaError.new)).to include('🔍 No está en tu lista', 'no hay nada para eliminar')
+    expect(described_class.render_error_eliminar(ApiError.new)).to eq('❌ No pudimos eliminar el contenido de tu lista.')
+  end
 end
