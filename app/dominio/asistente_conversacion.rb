@@ -1,7 +1,7 @@
 require_relative 'despachador_intenciones'
 require_relative 'consulta_likes'
 require_relative 'errores'
-require_relative 'gestor_lista'
+require_relative 'administrar_mi_lista'
 require_relative 'interpretacion_ia'
 require_relative 'novedades'
 require_relative 'registrar_usuario'
@@ -10,7 +10,7 @@ require_relative 'sugeridor'
 require_relative '../presentadores/presentador_conversacion'
 require_relative '../presentadores/presentador_registro'
 
-class GestorConversacion
+class AsistenteConversacion
   def initialize(puerto_ia, puerto_api)
     @puerto_ia = puerto_ia
     @puerto_api = puerto_api
@@ -18,7 +18,7 @@ class GestorConversacion
     @despachador = DespachadorIntenciones.new(
       sugeridor: Sugeridor.new(puerto_api, puerto_ia),
       novedades: Novedades.new(puerto_api),
-      lista: GestorLista.new(puerto_api),
+      lista: AdministrarMiLista.new(puerto_api),
       likes: ConsultaLikes.new(puerto_api)
     )
     @sesiones = {}

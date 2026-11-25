@@ -3,12 +3,12 @@ require 'securerandom'
 require "#{File.dirname(__FILE__)}/../app/routes"
 require 'semantic_logger'
 require_relative 'dominio/calificador'
-require_relative 'dominio/gestor_conversacion'
+require_relative 'dominio/asistente_conversacion'
 require_relative 'adaptadores/adaptador_gemini'
 require_relative 'adaptadores/adaptador_api'
 
 class BotClient
-  attr_reader :gestor_conversacion, :calificador
+  attr_reader :asistente_conversacion, :calificador
 
   def initialize(adaptador_api, adaptador_ia, token = ENV['TELEGRAM_TOKEN'], log_level = ENV['LOG_LEVEL'] || 'error', log_url = ENV['LOG_URL'])
     @token = token
@@ -54,9 +54,9 @@ class BotClient
   end
 
   def configurar_conversacion(adaptador_api, adaptador_ia)
-    @gestor_conversacion = GestorConversacion.new(adaptador_ia, adaptador_api)
+    @asistente_conversacion = AsistenteConversacion.new(adaptador_ia, adaptador_api)
     @calificador = Calificador.new(adaptador_api)
-    Routes.gestor_conversacion = @gestor_conversacion
+    Routes.asistente_conversacion = @asistente_conversacion
     Routes.calificador = @calificador
   end
 

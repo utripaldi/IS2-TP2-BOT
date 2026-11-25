@@ -3,7 +3,7 @@ require_relative '../../app/dominio/contenido_lista'
 require_relative '../../app/dominio/consulta_likes'
 require_relative '../../app/dominio/despachador_intenciones'
 require_relative '../../app/dominio/errores'
-require_relative '../../app/dominio/gestor_lista'
+require_relative '../../app/dominio/administrar_mi_lista'
 require_relative '../../app/dominio/interpretacion_ia'
 require_relative '../../app/dominio/lista_contenidos'
 require_relative '../../app/dominio/novedad'
@@ -21,7 +21,7 @@ require_relative '../../app/presentadores/presentador_sugerencias'
 describe DespachadorIntenciones do
   let(:sugeridor) { instance_double(Sugeridor, para: 'sugerencias') }
   let(:novedades) { instance_double(Novedades, para: [novedad]) }
-  let(:lista) { instance_double(GestorLista) }
+  let(:lista) { instance_double(AdministrarMiLista) }
   let(:usuario) { Struct.new(:nombre, :email).new('Juan', 'juan@mail.com') }
   let(:despachador) do
     described_class.new(

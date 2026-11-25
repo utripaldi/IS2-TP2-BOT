@@ -8,7 +8,7 @@ class Routes
   include Routing
 
   class << self
-    attr_accessor :gestor_conversacion, :calificador
+    attr_accessor :asistente_conversacion, :calificador
   end
 
   on_message '/start' do |bot, message|
@@ -42,7 +42,7 @@ class Routes
     respuesta = if texto.start_with?('/')
                   PresentadorConversacion.comando_desconocido
                 else
-                  Routes.gestor_conversacion.procesar_mensaje(
+                  Routes.asistente_conversacion.procesar_mensaje(
                     message.chat.id,
                     message.from&.username,
                     texto

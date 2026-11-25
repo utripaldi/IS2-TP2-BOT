@@ -1,5 +1,5 @@
 require 'spec_helper'
-require_relative '../../app/dominio/gestor_conversacion'
+require_relative '../../app/dominio/asistente_conversacion'
 require_relative '../../app/adaptadores/adaptador_ia_mock'
 require_relative '../../app/adaptadores/adaptador_api_mock'
 require_relative '../../app/dominio/contenido_lista'
@@ -12,7 +12,7 @@ require_relative '../../app/presentadores/presentador_lista'
 require_relative '../../app/presentadores/presentador_novedades'
 require_relative '../../app/presentadores/presentador_sugerencias'
 
-describe GestorConversacion do
+describe AsistenteConversacion do
   let(:ia_mock) { AdaptadorIAMock.new }
   let(:api_mock) { AdaptadorApiMock.new }
   let(:manager) { described_class.new(ia_mock, api_mock) }

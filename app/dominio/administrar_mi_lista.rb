@@ -1,7 +1,7 @@
 require_relative 'contenido_lista'
 require_relative 'errores'
 
-class GestorLista
+class AdministrarMiLista
   def initialize(puerto_api)
     @puerto_api = puerto_api
   end
