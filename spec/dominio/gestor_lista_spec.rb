@@ -57,4 +57,14 @@ describe GestorLista do
     allow(puerto).to receive(:obtener_lista).and_raise(ApiError)
     expect { gestor.ver(usuario) }.to raise_error(ApiError)
   end
+
+  it 'elimina el contenido con el email del usuario' do
+    allow(puerto).to receive(:eliminar_de_lista) { |contenido| contenido }
+    expect(gestor.eliminar(usuario, ' Inception ')).to have_attributes(email: usuario.email, titulo: 'Inception')
+  end
+
+  it 'no llama a la API al eliminar sin titulo' do
+    expect(puerto).not_to receive(:eliminar_de_lista)
+    expect { gestor.eliminar(usuario, '  ') }.to raise_error(TituloRequeridoError)
+  end
 end
