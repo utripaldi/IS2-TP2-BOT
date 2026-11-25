@@ -13,13 +13,14 @@ class AdaptadorApiMock < PuertoApi
 
   attr_accessor :debe_fallar, :descripcion_calificacion, :sugerencias_mock,
                 :novedades_mock, :resultado_lista_mock, :lista_mock
-  attr_reader :calificaciones, :agregados_a_lista
+  attr_reader :calificaciones, :agregados_a_lista, :eliminados_de_lista
 
   def initialize
     super()
     @usuarios = {}
     @calificaciones = []
     @agregados_a_lista = []
+    @eliminados_de_lista = []
     @debe_fallar = false
     @resultado_lista_mock = nil
     @lista_mock = ListaContenidos.new
@@ -88,5 +89,13 @@ class AdaptadorApiMock < PuertoApi
     raise ApiError if @debe_fallar
 
     @lista_mock
+  end
+
+  def eliminar_de_lista(contenido)
+    raise ApiError if @debe_fallar
+
+    @eliminados_de_lista << contenido
+    eliminado = ContenidoLista.new(titulo: contenido.titulo, tipo: 'pelicula')
+    ResultadoLista.new(contenido: eliminado, cantidad: @lista_mock.cantidad, agregado: false)
   end
 end

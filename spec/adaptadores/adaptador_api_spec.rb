@@ -165,4 +165,21 @@ describe AdaptadorApi do
     allow(http_client).to receive(:get).and_raise(Faraday::ConnectionFailed.new('timeout'))
     expect { adaptador.obtener_lista('juan@test.com') }.to raise_error(ApiError)
   end
+
+  it 'elimina un contenido de la lista cuando la API responde 200' do
+    allow(http_client).to receive(:delete).with('lista', payload_lista, anything).and_return(fake_response(200, '{"codigo":"P1","titulo":"Inception","tipo":"pelicula","cantidad":7}'))
+    resultado = adaptador.eliminar_de_lista(contenido_lista)
+    expect(resultado).to have_attributes(cantidad: 7)
+    expect(resultado.contenido).to have_attributes(titulo: 'Inception', tipo: 'pelicula')
+  end
+
+  it 'lanza error si el contenido no estaba en la lista' do
+    allow(http_client).to receive(:delete).and_return(fake_response(404, '{"error":"No estaba","codigo_error":"contenido_no_en_lista"}'))
+    expect { adaptador.eliminar_de_lista(contenido_lista) }.to raise_error(ContenidoNoEnListaError)
+  end
+
+  it 'lanza error si falla la conexion al eliminar de la lista' do
+    allow(http_client).to receive(:delete).and_raise(Faraday::ConnectionFailed.new('timeout'))
+    expect { adaptador.eliminar_de_lista(contenido_lista) }.to raise_error(ApiError)
+  end
 end

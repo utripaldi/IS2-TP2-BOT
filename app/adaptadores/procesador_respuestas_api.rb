@@ -59,11 +59,20 @@ class ProcesadorRespuestasApi
     ResultadoLista.new(contenido: contenido, cantidad: body[:cantidad], agregado: body[:agregado])
   end
 
+  def eliminar_de_lista(response)
+    return unless response&.status == 200
+
+    body = parsear(response.body)
+    contenido = ContenidoLista.new(titulo: body[:titulo], tipo: body[:tipo])
+    ResultadoLista.new(contenido: contenido, cantidad: body[:cantidad], agregado: false)
+  end
+
   def error_de_lista(response)
     body = parsear(response&.body)
     case body[:codigo_error]&.to_sym
     when :lista_llena then ListaLlenaError
     when :contenido_inexistente then ContenidoInexistenteError
+    when :contenido_no_en_lista then ContenidoNoEnListaError
     else ApiError
     end
   end

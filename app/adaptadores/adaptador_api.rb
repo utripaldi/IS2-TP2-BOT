@@ -7,6 +7,7 @@ require_relative '../dominio/errores'
 require_relative './procesador_respuestas_api'
 require_relative './mapeador_sugerencias_api'
 
+# rubocop:disable Metrics/ClassLength
 class AdaptadorApi < PuertoApi
   def initialize(base_url = nil, http_client = nil, api_key = nil)
     super()
@@ -108,6 +109,22 @@ class AdaptadorApi < PuertoApi
     raise ApiError
   end
 
+  def eliminar_de_lista(contenido)
+    payload = { email: contenido.email, titulo: contenido.titulo }.to_json
+    response = ejecutar_request('DELETE', 'lista') do |client|
+      client.delete('lista', payload, { 'Content-Type' => 'application/json' })
+    end
+    resultado = @procesador_respuestas.eliminar_de_lista(response)
+    raise @procesador_respuestas.error_de_lista(response) unless resultado
+
+    resultado
+  rescue ContenidoNoEnListaError
+    raise
+  rescue StandardError => e
+    @logger.error "Error en llamada a API de eliminar de lista: #{e.message}"
+    raise ApiError
+  end
+
   private
 
   def ejecutar_request(metodo = nil, endpoint = nil)
@@ -120,3 +137,4 @@ class AdaptadorApi < PuertoApi
     response
   end
 end
+# rubocop:enable Metrics/ClassLength
