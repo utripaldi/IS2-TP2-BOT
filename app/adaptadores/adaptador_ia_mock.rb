@@ -70,6 +70,7 @@ class AdaptadorIAMock < PuertoIA
   end
 
   def interpretar_otras_intenciones(texto, contexto)
+    return InterpretacionIA.new(:consultar_likes) if likes_solicitados?(texto)
     return InterpretacionIA.new(:pedir_sugerencias) if sugerencias_solicitadas?(texto)
     return InterpretacionIA.new(:pedir_novedades) if novedades_solicitadas?(texto)
     return InterpretacionIA.new(:dar_nombre, nombre: texto) if contexto.esperando_nombre?
@@ -77,6 +78,10 @@ class AdaptadorIAMock < PuertoIA
     return InterpretacionIA.new(:saludo) if texto.downcase.include?('hola')
 
     InterpretacionIA.new(:dar_nombre, nombre: texto)
+  end
+
+  def likes_solicitados?(texto)
+    texto.downcase.include?('like')
   end
 
   def interpretar_busqueda(texto)

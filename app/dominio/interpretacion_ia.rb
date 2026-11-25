@@ -9,6 +9,7 @@ class InterpretacionIA
     agregar_a_lista
     ver_lista
     eliminar_de_lista
+    consultar_likes
     buscar_contenido
     ayuda
     desconocido

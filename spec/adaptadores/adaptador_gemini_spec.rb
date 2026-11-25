@@ -76,6 +76,12 @@ describe AdaptadorGemini do
     expect(resultado).to have_attributes(intencion: :eliminar_de_lista, titulo: 'Inception')
   end
 
+  it 'parsea la intencion consultar_likes devuelta por la API de Gemini' do
+    json = { candidates: [{ content: { parts: [{ text: '{"intencion":"consultar_likes"}' }] } }] }.to_json
+    allow(http_client).to receive(:post).and_return(Struct.new(:status, :body).new(200, json))
+    expect(adaptador.interpretar('Quiero ver mis likes').intencion).to eq(:consultar_likes)
+  end
+
   it 'devuelve intencion :error cuando no hay api_key configurada' do
     adaptador = described_class.new(nil)
     resultado = adaptador.interpretar('hola')
